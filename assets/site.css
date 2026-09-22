@@ -138,6 +138,10 @@ button:focus:not(:focus-visible) { outline: none; }
   color: #fff;
 }
 
+@media (max-width: 767px) {
+  :root { --gutter: 1.25rem; }
+}
+
 @media (max-width: 720px) {
   .nav-toggle { display: inline-flex; margin-left: auto; }
   nav.primary-nav {

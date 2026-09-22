@@ -66,7 +66,7 @@
       margin: 0 auto;
       padding: 0 var(--gutter);
     }
-    /* Brand-led framed hero: empty left/top for live Playfair (no baked wordmark) */
+    /* Brand-led framed hero: empty left for live Playfair (no baked wordmark) */
     .hero {
       position: relative;
       margin: 0 calc(-1 * var(--gutter));
@@ -74,9 +74,9 @@
       padding: clamp(3rem, 6vw, 4.5rem) var(--gutter);
       overflow: hidden;
       isolation: isolate;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
+      display: grid;
+      grid-template-columns: min(28rem, 48%) 1fr;
+      align-content: center;
       color: var(--color-text);
       background-color: #f3eee6;
     }
@@ -105,13 +105,17 @@
         transparent 78%
       );
     }
+    .hero-photo {
+      display: none;
+    }
+    .hero-title,
     .hero-copy {
       position: relative;
       z-index: 1;
-      max-width: min(28rem, 48%);
+      grid-column: 1;
       text-align: left;
     }
-    .hero h1 {
+    .hero-title {
       font-family: var(--font-display);
       font-weight: 500;
       font-size: clamp(2rem, 4.2vw, var(--text-h1));
@@ -132,45 +136,68 @@
       gap: var(--space-3);
       justify-content: flex-start;
     }
-    @media (max-width: 720px) {
+    /* Mobile: H1 above → full-bleed photo → copy + stacked CTAs below (no overlay) */
+    @media (max-width: 767px) {
       .hero {
-        /* Keep plate aspect so empty top field stays for Playfair */
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        grid-template-columns: none;
         min-height: 0;
-        aspect-ratio: 1080 / 1350;
-        align-items: flex-start;
-        padding-top: clamp(1.75rem, 6vw, 2.5rem);
-        padding-bottom: clamp(1.5rem, 6vw, 2.25rem);
+        overflow: visible;
+        padding: var(--space-4) var(--gutter) var(--space-5);
+        background-color: var(--color-bg);
+        color: var(--color-text);
       }
-      .hero::before {
-        background-image: url("assets/hero/home-hero-mughal-pearl-palace-mobile.jpg");
-        background-position: center top;
-        background-size: 100% auto;
-      }
+      .hero::before,
       .hero::after {
-        background: linear-gradient(
-          180deg,
-          rgba(247, 243, 237, 0.92) 0%,
-          rgba(247, 243, 237, 0.78) 18%,
-          rgba(247, 243, 237, 0.35) 32%,
-          transparent 46%
-        );
+        content: none;
+        display: none;
+      }
+      .hero-title {
+        order: 1;
+        width: 100%;
+        max-width: none;
+        margin: 0 0 var(--space-4);
+        font-size: clamp(1.75rem, 7.2vw, 2.25rem);
+        color: var(--color-text);
+      }
+      .hero-photo {
+        order: 2;
+        display: block;
+        width: calc(100% + 2 * var(--gutter));
+        max-width: none;
+        margin: 0 calc(-1 * var(--gutter)) var(--space-4);
+        height: auto;
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+        object-position: center center;
+        background: transparent;
       }
       .hero-copy {
-        max-width: 100%;
-        text-align: center;
-      }
-      .hero h1 {
-        max-width: 16ch;
-        margin-left: auto;
-        margin-right: auto;
-        font-size: clamp(1.75rem, 7vw, 2.25rem);
+        order: 3;
+        width: 100%;
+        max-width: none;
       }
       .hero .lead {
-        margin-left: auto;
-        margin-right: auto;
+        max-width: none;
+        margin: 0 0 var(--space-4);
         font-size: 1.05rem;
+        line-height: var(--leading-normal);
+        color: var(--color-text-muted);
       }
-      .hero .cta-row { justify-content: center; }
+      .hero .cta-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-3);
+        width: 100%;
+      }
+      .hero .cta-row .btn {
+        width: 100%;
+        min-height: 2.75rem;
+        padding: 0.875rem 1.25rem;
+      }
     }
     section.block:first-of-type {
       padding-top: var(--space-6);
@@ -270,8 +297,16 @@
 
     <main id="main">
       <section class="hero" aria-label="Welcome">
+        <h1 class="hero-title">Occasions that feel considered, calm, and distinctly yours.</h1>
+        <img
+          class="hero-photo"
+          src="assets/hero/home-hero-mughal-pearl-palace-mobile.jpg"
+          alt=""
+          width="1080"
+          height="568"
+          decoding="async"
+        />
         <div class="hero-copy">
-          <h1>Occasions that feel considered, calm, and distinctly yours.</h1>
           <p class="lead">
             An event planning studio bringing structure to beauty—so hosts can stay present while every detail lands with intention.
           </p>
