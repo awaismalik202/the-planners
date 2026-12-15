@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plan Your Event | The Planners</title>
+  <meta name="description" content="Plan your event in 3D with The Planners: choose your event, guests, tables, stage, dance floor and décor, walk through your layout, then send it to us." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://the-planners-site.netlify.app/planner/" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="../assets/tokens.css" />
+  <link rel="stylesheet" href="../assets/site.css" />
+  <link rel="stylesheet" href="planner.css" />
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <div class="wrap site-wrap">
+    <a class="skip-link" href="#plan-heading">Skip to the floor plan</a>
+    <header class="site">
+      <a href="/" aria-label="The Planners home"><img class="logo" src="../assets/logo-wordmark-light.svg" alt="The Planners" /></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+        <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/services">Services</a>
+        <a href="/about">About</a>
+        <a href="/portfolio">Portfolio</a>
+        <a href="/planner/" aria-current="page">Plan Your Event</a>
+        <a href="/inquiry">Contact</a>
+        <a class="nav-cta" href="/inquiry">Book a consult</a>
+      </nav>
+    </header>
+  </div>
+
+  <main class="app" id="app">
+    <section class="intro">
+      <h1>Plan your event</h1>
+      <p>Choose your event and guest count and we'll lay out the room. Then walk through it in 3D, drag tables, chairs, the stage and décor into place, and send the plan to us.</p>
+      <span class="badge">Preview</span>
+    </section>
+
+    <aside class="panel controls" aria-label="Event settings">
+      <h2 class="step"><span>1</span> Your event</h2>
+      <fieldset class="chips" id="event-type"><legend>Event type</legend></fieldset>
+      <div class="field">
+        <label for="guests">Guests <output id="guests-out" for="guests"></output></label>
+        <input id="guests" type="range" min="20" max="800" step="10" />
+        <input id="guests-num" type="number" min="20" max="800" step="10" aria-label="Guest count" inputmode="numeric" />
+      </div>
+      <div class="field"><label for="venue">Venue</label><select id="venue"></select></div>
+      <fieldset class="chips" id="table-style"><legend>Tables</legend></fieldset>
+      <button type="button" class="btn btn-ghost" id="auto-arrange">Auto-arrange tables</button>
+
+      <h2 class="step"><span>2</span> Stage &amp; dance floor</h2>
+      <div class="field">
+        <label for="stage-pos">Stage position</label>
+        <select id="stage-pos"><option value="top">Far wall (facing entrance)</option><option value="left">Left wall</option><option value="right">Right wall</option></select>
+      </div>
+      <div class="field">
+        <label for="dance">Dance floor</label>
+        <select id="dance"><option value="0">None</option><option value="6">Small (6 × 6 m)</option><option value="8">Medium (8 × 8 m)</option><option value="10">Large (10 × 10 m)</option></select>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-ghost" id="add-table">Add a table</button>
+        <button type="button" class="btn btn-ghost" id="add-chair">Add a chair</button>
+      </div>
+      <label class="check snap"><input type="checkbox" id="snap" checked /> Snap to grid</label>
+
+      <div class="selbar" id="selbar" aria-live="polite">
+        <h3 class="sub">Selected</h3>
+        <p id="sb-name" class="sb-name">Nothing selected.</p>
+        <p id="sb-size" class="hint"></p>
+        <div class="row">
+          <button type="button" class="icon-btn" id="sb-left" aria-label="Rotate left"><span class="ico flip" style="--i:url(img/icons/rotate.svg)" aria-hidden="true"></span></button>
+          <button type="button" class="icon-btn" id="sb-right" aria-label="Rotate right"><span class="ico" style="--i:url(img/icons/rotate.svg)" aria-hidden="true"></span></button>
+          <button type="button" class="icon-btn" id="sb-dup" aria-label="Duplicate"><span class="ico" style="--i:url(img/icons/duplicate.svg)" aria-hidden="true"></span></button>
+          <button type="button" class="icon-btn" id="sb-del" aria-label="Delete"><span class="ico" style="--i:url(img/icons/delete.svg)" aria-hidden="true"></span></button>
+        </div>
+        <p class="hint">Keys: Q and E rotate, Delete removes, arrow keys nudge, Ctrl+Z undoes.</p>
+      </div>
+    </aside>
+
+    <section class="plan-wrap" id="plan-wrap" aria-labelledby="plan-heading">
+      <div class="plan-head">
+        <h2 id="plan-heading">Your venue</h2>
+        <fieldset class="view-switch" aria-label="Plan view">
+          <label class="chip"><input type="radio" name="view" value="3d" /><span>3D view</span></label>
+          <label class="chip"><input type="radio" name="view" value="2d" checked /><span>2D plan</span></label>
+        </fieldset>
+        <div class="row hist">
+          <button type="button" class="icon-btn sm" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button>
+          <button type="button" class="icon-btn sm" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button>
+        </div>
+      </div>
+      <p class="plan-stats" id="plan-stats" aria-live="polite"></p>
+      <p class="note" id="view-note" role="status" hidden></p>
+
+      <div class="scene-wrap" id="scene-wrap" hidden>
+        <div class="scene" id="scene">
+          <canvas id="scene-canvas" tabindex="0" role="img" aria-label="Interactive 3D view of your venue. Drag items to move them, drag empty floor to look around. For keyboard and screen reader use, switch to the 2D plan." aria-describedby="scene-hint"></canvas>
+          <div class="scene-bar scene-top" role="toolbar" aria-label="Camera">
+            <button type="button" class="sbtn" data-cam="overview">Overview</button>
+            <button type="button" class="sbtn" data-cam="top">Top</button>
+            <button type="button" class="sbtn" data-cam="entrance">Entrance</button>
+            <button type="button" class="sbtn" data-cam="stage">Stage</button>
+            <span class="sep" aria-hidden="true"></span>
+            <button type="button" class="sbtn" data-mode="orbit" aria-pressed="true"><span class="ico" style="--i:url(img/icons/orbit.svg)" aria-hidden="true"></span>Orbit</button>
+            <button type="button" class="sbtn" data-mode="walk" aria-pressed="false"><span class="ico" style="--i:url(img/icons/walk.svg)" aria-hidden="true"></span>Walk</button>
+            <button type="button" class="sbtn" data-mode="guest" aria-pressed="false">Guest view</button>
+            <button type="button" class="sbtn" id="guest-next" hidden>Next table</button>
+          </div>
+          <div class="scene-bar scene-right"><button type="button" class="sbtn" id="scene-shot" aria-label="Download 3D snapshot">Snapshot</button><button type="button" class="sbtn" id="to-2d">Use 2D plan</button></div>
+          <div class="seltb" id="seltb" hidden role="toolbar" aria-label="Selected item">
+            <span class="seltb-name" id="seltb-name"></span>
+            <button type="button" class="icon-btn sm" data-act="left" aria-label="Rotate left"><span class="ico flip" style="--i:url(img/icons/rotate.svg)" aria-hidden="true"></span></button>
+            <button type="button" class="icon-btn sm" data-act="right" aria-label="Rotate right"><span class="ico" style="--i:url(img/icons/rotate.svg)" aria-hidden="true"></span></button>
+            <button type="button" class="icon-btn sm" data-act="dup" aria-label="Duplicate"><span class="ico" style="--i:url(img/icons/duplicate.svg)" aria-hidden="true"></span></button>
+            <button type="button" class="icon-btn sm" data-act="del" aria-label="Delete"><span class="ico" style="--i:url(img/icons/delete.svg)" aria-hidden="true"></span></button>
+          </div>
+          <div class="joy" id="joy" hidden aria-hidden="true"><div class="knob" id="joy-knob"></div></div>
+          <p class="scene-hint" id="scene-hint">Drag an item to move it. Drag the gold handle (or press Q / E) to rotate. Drag empty floor to orbit, right-drag or two fingers to pan, scroll or pinch to zoom.</p>
+          <div class="drop-ring" id="drop-ring" hidden>Drop to place</div>
+        </div>
+      </div>
+
+      <div class="plan" id="plan" hidden></div>
+      <p class="warn" id="fit-warn" role="status" hidden></p>
+      <ul class="legend" aria-label="Legend">
+        <li><i class="lg stage"></i>Stage</li><li><i class="lg dance"></i>Dance floor</li><li><i class="lg table"></i>Table &amp; chairs</li><li><i class="lg chand"></i>Chandelier</li><li><i class="lg door"></i>Entrance</li>
+      </ul>
+    </section>
+
+    <section class="panel decor" aria-labelledby="decor-heading">
+      <h2 class="step" id="decor-heading"><span>3</span> Décor from our collection</h2>
+      <p class="hint">Press + (or drag a card into the 3D view) to place an item, then move and rotate it in the scene. Item sizes are estimates and are confirmed before your event.</p>
+      <div class="tabs" role="tablist" aria-label="Décor categories" id="cat-tabs"></div>
+      <div class="cards" id="cards" role="tabpanel"></div>
+    </section>
+
+    <aside class="panel summary" aria-labelledby="sum-heading">
+      <h2 class="step" id="sum-heading"><span>4</span> Your plan</h2>
+      <dl class="sum" id="sum"></dl>
+      <h3 class="sub">Selected décor</h3>
+      <ul class="picked" id="picked"></ul>
+      <section class="estimate" id="estimate" hidden aria-labelledby="est-heading">
+        <h3 class="sub" id="est-heading">Indicative estimate</h3><table id="est-table"></table>
+        <p class="hint">Rental only. Final quote after your consultation.</p>
+      </section>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="send-open">Send to The Planners</button>
+        <button type="button" class="btn btn-ghost" id="proposal-dl">Download proposal</button>
+        <button type="button" class="btn btn-ghost" id="proposal-print">Print / save as PDF</button>
+        <button type="button" class="btn btn-ghost" id="png-dl">Download 2D plan (PNG)</button>
+        <button type="button" class="btn btn-ghost" id="shot-dl">Download 3D view (PNG)</button>
+        <button type="button" class="btn btn-link" id="reset">Start over</button>
+      </div>
+    </aside>
+  </main>
+
+
+  <div class="wrap site-wrap">
+    <footer class="site">
+      <div class="foot-row">
+        <div>
+          <img class="logo" src="../assets/logo-wordmark-light.svg" alt="" />
+          <p>© The Planners</p>
+          <div class="contact-block">
+            Muhammad Awais Malik · Islamabad<br />
+            <a href="tel:+923170159441">+92 317 0159441</a> ·
+            <a href="mailto:abdulmoeed095@gmail.com">abdulmoeed095@gmail.com</a><br />
+            <a href="https://www.instagram.com/daplanners.co/" target="_blank" rel="noopener">Instagram · @daplanners.co</a>
+          </div>
+        </div>
+        <nav aria-label="Footer">
+          <a href="/">Home</a>
+          <a href="/services">Services</a>
+          <a href="/about">About</a>
+          <a href="/portfolio">Portfolio</a>
+          <a href="/planner/">Plan Your Event</a>
+          <a href="/inquiry">Contact</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="send-dlg" aria-labelledby="send-title">
+    <form id="send-form" method="dialog" novalidate>
+      <h2 id="send-title">Send your plan to The Planners</h2>
+      <p class="hint">We'll get back to you within 1 business day. Your layout and selected décor are attached automatically.</p>
+      <div class="form-error" id="send-error" role="alert" tabindex="-1"></div>
+      <div class="field"><label for="f-name">Name <span aria-hidden="true">*</span></label><input id="f-name" name="name" required autocomplete="name" /></div>
+      <div class="field"><label for="f-email">Email <span aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" required autocomplete="email" /></div>
+      <div class="field"><label for="f-phone">Phone <span class="opt">(optional)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" /></div>
+      <fieldset class="field"><legend>Event date <span aria-hidden="true">*</span></legend>
+        <label class="sr-only" for="f-date">Specific date</label><input id="f-date" name="event_date" type="date" />
+        <label class="check"><input type="checkbox" id="f-tbd" /> TBD / flexible</label>
+      </fieldset>
+      <div class="field"><label for="f-budget">Budget range <span class="opt">(optional)</span></label>
+        <select id="f-budget" name="budget_range"><option value="">Select…</option><option value="prefer-discuss">Prefer to discuss</option><option value="under-5l">Under PKR 5L</option><option value="5-15l">5–15L</option><option value="15-40l">15–40L</option><option value="40l-plus">40L+</option></select></div>
+      <div class="field"><label for="f-notes">Anything else <span class="opt">(optional)</span></label><textarea id="f-notes" rows="3"></textarea></div>
+      <div class="dlg-actions"><button type="button" class="btn btn-ghost" id="send-cancel">Cancel</button><button type="submit" class="btn btn-primary" id="send-submit">Send plan</button></div>
+      <div class="sent" id="send-done" hidden tabindex="-1"><h3>Thank you!</h3><p>Your plan is with us. We'll reply within 1 business day.</p></div>
+      <div class="sent" id="send-fallback" hidden tabindex="-1"><p>We couldn't send it from here. Please copy your plan summary and paste it into our <a href="/inquiry">inquiry form</a>.</p><button type="button" class="btn btn-ghost" id="copy-summary">Copy plan summary</button></div>
+    </form>
+  </dialog>
+
+  <div class="sr-only" aria-live="polite" id="announce"></div>
+  <script src="../assets/nav.js" defer></script>
+  <script src="planner.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,630 @@
+{
+ "_note": "Item names, categories and photos only. Safe for public display.",
+ "categories": [
+  {
+   "id": "stage-designs",
+   "name": "Stage Designs",
+   "count": 9
+  },
+  {
+   "id": "panels-drapery",
+   "name": "Panels & Drapery",
+   "count": 2
+  },
+  {
+   "id": "chandeliers",
+   "name": "Chandeliers",
+   "count": 6
+  },
+  {
+   "id": "shamadan-glass",
+   "name": "Shamadan & Glass",
+   "count": 8
+  },
+  {
+   "id": "candle-stands-lanterns",
+   "name": "Candle Stands & Lanterns",
+   "count": 8
+  },
+  {
+   "id": "lighting-props",
+   "name": "Lighting & Props",
+   "count": 8
+  },
+  {
+   "id": "tables",
+   "name": "Tables",
+   "count": 2
+  },
+  {
+   "id": "racks-stands",
+   "name": "Racks & Stands",
+   "count": 5
+  },
+  {
+   "id": "vases-pots",
+   "name": "Vases & Pots",
+   "count": 11
+  },
+  {
+   "id": "candy-jars",
+   "name": "Candy Jars",
+   "count": 7
+  },
+  {
+   "id": "florals-foliage",
+   "name": "Florals & Foliage",
+   "count": 25
+  }
+ ],
+ "items": [
+  {
+   "slug": "mughal-pearl-palace",
+   "name": "Mughal Pearl Palace",
+   "category": "stage-designs",
+   "image": "img/mughal-pearl-palace.jpg"
+  },
+  {
+   "slug": "sunehri-sheesh-mahal",
+   "name": "Sunehri Sheesh Mahal",
+   "category": "stage-designs",
+   "image": "img/sunehri-sheesh-mahal.jpg"
+  },
+  {
+   "slug": "noor-e-mahal",
+   "name": "Noor-e-Mahal",
+   "category": "stage-designs",
+   "image": "img/noor-e-mahal.jpg"
+  },
+  {
+   "slug": "arabic-regal",
+   "name": "Arabic Regal",
+   "category": "stage-designs",
+   "image": "img/arabic-regal.jpg"
+  },
+  {
+   "slug": "mughal-legacy",
+   "name": "Mughal Legacy",
+   "category": "stage-designs",
+   "image": "img/mughal-legacy.jpg"
+  },
+  {
+   "slug": "imperial-aureus",
+   "name": "Imperial Aureus",
+   "category": "stage-designs",
+   "image": "img/imperial-aureus.jpg"
+  },
+  {
+   "slug": "royal-elegance",
+   "name": "Royal Elegance",
+   "category": "stage-designs",
+   "image": "img/royal-elegance.jpg"
+  },
+  {
+   "slug": "floral-pillars",
+   "name": "Floral Pillars",
+   "category": "stage-designs",
+   "image": "img/floral-pillars.jpg"
+  },
+  {
+   "slug": "via-roma-classic",
+   "name": "Via Roma Classic",
+   "category": "stage-designs",
+   "image": "img/via-roma-classic.jpg"
+  },
+  {
+   "slug": "drapery",
+   "name": "Drapery",
+   "category": "panels-drapery",
+   "image": "img/drapery.jpg"
+  },
+  {
+   "slug": "jahkora-panel",
+   "name": "Jahkora Panel",
+   "category": "panels-drapery",
+   "image": "img/jahkora-panel.jpg"
+  },
+  {
+   "slug": "chandelier-style-1",
+   "name": "Chandelier · Style 1",
+   "category": "chandeliers",
+   "image": "img/chandelier-style-1.jpg"
+  },
+  {
+   "slug": "chandelier-style-2",
+   "name": "Chandelier · Style 2",
+   "category": "chandeliers",
+   "image": "img/chandelier-style-2.jpg",
+   "cutout": "img/decor/chandelier-crystal-cascade.png"
+  },
+  {
+   "slug": "chandelier-style-3",
+   "name": "Chandelier · Style 3",
+   "category": "chandeliers",
+   "image": "img/chandelier-style-3.jpg"
+  },
+  {
+   "slug": "chandelier-style-4",
+   "name": "Chandelier · Style 4",
+   "category": "chandeliers",
+   "image": "img/chandelier-style-4.jpg",
+   "cutout": "img/decor/chandelier-crystal-drum.png"
+  },
+  {
+   "slug": "chandelier-style-5",
+   "name": "Chandelier · Style 5",
+   "category": "chandeliers",
+   "image": "img/chandelier-style-5.jpg"
+  },
+  {
+   "slug": "chandelier-style-6",
+   "name": "Chandelier · Style 6",
+   "category": "chandeliers",
+   "image": "img/chandelier-style-6.jpg"
+  },
+  {
+   "slug": "shamadan-style-1",
+   "name": "Shamadan · Style 1",
+   "category": "shamadan-glass",
+   "image": "img/shamadan-style-1.jpg",
+   "cutout": "img/decor/chandelier-amber-tiered.png"
+  },
+  {
+   "slug": "shamadan-style-2",
+   "name": "Shamadan · Style 2",
+   "category": "shamadan-glass",
+   "image": "img/shamadan-style-2.jpg"
+  },
+  {
+   "slug": "shamadan-style-3",
+   "name": "Shamadan · Style 3",
+   "category": "shamadan-glass",
+   "image": "img/shamadan-style-3.jpg",
+   "cutout": "img/decor/chandelier-teal-tiered.png"
+  },
+  {
+   "slug": "shamadan-style-4",
+   "name": "Shamadan · Style 4",
+   "category": "shamadan-glass",
+   "image": "img/shamadan-style-4.jpg"
+  },
+  {
+   "slug": "shamadan-glass-style-1",
+   "name": "Shamadan Glass · Style 1",
+   "category": "shamadan-glass",
+   "image": "img/shamadan-glass-style-1.jpg",
+   "cutout": "img/decor/shamadan-glass-teal.png"
+  },
+  {
+   "slug": "shamadan-glass-style-2",
+   "name": "Shamadan Glass · Style 2",
+   "category": "shamadan-glass",
+   "image": "img/shamadan-glass-style-2.jpg",
+   "cutout": "img/decor/shamadan-glass-ruby.png"
+  },
+  {
+   "slug": "shamadan-glass-style-3",
+   "name": "Shamadan Glass · Style 3",
+   "category": "shamadan-glass",
+   "image": "img/shamadan-glass-style-3.jpg",
+   "cutout": "img/decor/shamadan-glass-amber.png"
+  },
+  {
+   "slug": "shamadan-glass-style-4",
+   "name": "Shamadan Glass · Style 4",
+   "category": "shamadan-glass",
+   "image": "img/shamadan-glass-style-4.jpg",
+   "cutout": "img/decor/shamadan-glass-clear.png"
+  },
+  {
+   "slug": "candle-stand-style-1",
+   "name": "Candle Stand · Style 1",
+   "category": "candle-stands-lanterns",
+   "image": "img/candle-stand-style-1.jpg",
+   "cutout": "img/decor/candle-stand-gold-pair.png"
+  },
+  {
+   "slug": "candle-stand-style-2",
+   "name": "Candle Stand · Style 2",
+   "category": "candle-stands-lanterns",
+   "image": "img/candle-stand-style-2.jpg"
+  },
+  {
+   "slug": "candle-stand-style-3",
+   "name": "Candle Stand · Style 3",
+   "category": "candle-stands-lanterns",
+   "image": "img/candle-stand-style-3.jpg",
+   "cutout": "img/decor/candle-stand-crystal-tall.png"
+  },
+  {
+   "slug": "candle-stand-style-4",
+   "name": "Candle Stand · Style 4",
+   "category": "candle-stands-lanterns",
+   "image": "img/candle-stand-style-4.jpg"
+  },
+  {
+   "slug": "candle-stand-style-5",
+   "name": "Candle Stand · Style 5",
+   "category": "candle-stands-lanterns",
+   "image": "img/candle-stand-style-5.jpg",
+   "cutout": "img/decor/candle-stand-gold-trio.png"
+  },
+  {
+   "slug": "candle-stand-style-6",
+   "name": "Candle Stand · Style 6",
+   "category": "candle-stands-lanterns",
+   "image": "img/candle-stand-style-6.jpg"
+  },
+  {
+   "slug": "metal-candle-stand",
+   "name": "Metal Candle Stand",
+   "category": "candle-stands-lanterns",
+   "image": "img/metal-candle-stand.jpg"
+  },
+  {
+   "slug": "lantern",
+   "name": "Lantern",
+   "category": "candle-stands-lanterns",
+   "image": "img/lantern.jpg",
+   "cutout": "img/decor/lantern-gold.png"
+  },
+  {
+   "slug": "candles",
+   "name": "Candles",
+   "category": "lighting-props",
+   "image": "img/candles.jpg"
+  },
+  {
+   "slug": "candle-tunnel",
+   "name": "Candle Tunnel",
+   "category": "lighting-props",
+   "image": "img/candle-tunnel.jpg"
+  },
+  {
+   "slug": "leaf-stand",
+   "name": "Leaf Stand",
+   "category": "lighting-props",
+   "image": "img/leaf-stand.jpg"
+  },
+  {
+   "slug": "flower-stand",
+   "name": "Flower Stand",
+   "category": "lighting-props",
+   "image": "img/flower-stand.jpg"
+  },
+  {
+   "slug": "lamp-stand",
+   "name": "Lamp Stand",
+   "category": "lighting-props",
+   "image": "img/lamp-stand.jpg"
+  },
+  {
+   "slug": "flower-crystal-hangings",
+   "name": "Flower Crystal Hangings",
+   "category": "lighting-props",
+   "image": "img/flower-crystal-hangings.jpg"
+  },
+  {
+   "slug": "lamp-prop",
+   "name": "Lamp Prop",
+   "category": "lighting-props",
+   "image": "img/lamp-prop.jpg"
+  },
+  {
+   "slug": "hanging-prop",
+   "name": "Hanging Prop",
+   "category": "lighting-props",
+   "image": "img/hanging-prop.jpg"
+  },
+  {
+   "slug": "wooden-tables",
+   "name": "Wooden Tables",
+   "category": "tables",
+   "image": null,
+   "photo_pending": true
+  },
+  {
+   "slug": "crystal-tables",
+   "name": "Crystal Tables",
+   "category": "tables",
+   "image": "img/crystal-tables.jpg",
+   "cutout": "img/decor/crystal-side-tables.png"
+  },
+  {
+   "slug": "wooden-rack-style-1",
+   "name": "Wooden Rack · Style 1",
+   "category": "racks-stands",
+   "image": "img/wooden-rack-style-1.jpg"
+  },
+  {
+   "slug": "wooden-rack-style-2",
+   "name": "Wooden Rack · Style 2",
+   "category": "racks-stands",
+   "image": "img/wooden-rack-style-2.jpg"
+  },
+  {
+   "slug": "wooden-rack-style-3",
+   "name": "Wooden Rack · Style 3",
+   "category": "racks-stands",
+   "image": "img/wooden-rack-style-3.jpg"
+  },
+  {
+   "slug": "wooden-rack-style-4",
+   "name": "Wooden Rack · Style 4",
+   "category": "racks-stands",
+   "image": "img/wooden-rack-style-4.jpg"
+  },
+  {
+   "slug": "wooden-rack-style-5",
+   "name": "Wooden Rack · Style 5",
+   "category": "racks-stands",
+   "image": "img/wooden-rack-style-5.jpg"
+  },
+  {
+   "slug": "blue-vase",
+   "name": "Blue Vase",
+   "category": "vases-pots",
+   "image": "img/blue-vase.jpg"
+  },
+  {
+   "slug": "sea-green-vase",
+   "name": "Sea Green Vase",
+   "category": "vases-pots",
+   "image": "img/sea-green-vase.jpg"
+  },
+  {
+   "slug": "black-vase",
+   "name": "Black Vase",
+   "category": "vases-pots",
+   "image": "img/black-vase.jpg"
+  },
+  {
+   "slug": "black-gold-vase",
+   "name": "Black Gold Vase",
+   "category": "vases-pots",
+   "image": "img/black-gold-vase.jpg"
+  },
+  {
+   "slug": "vase-pot-style-1",
+   "name": "Vase Pot · Style 1",
+   "category": "vases-pots",
+   "image": "img/vase-pot-style-1.jpg"
+  },
+  {
+   "slug": "vase-pot-style-2",
+   "name": "Vase Pot · Style 2",
+   "category": "vases-pots",
+   "image": "img/vase-pot-style-2.jpg"
+  },
+  {
+   "slug": "vase-pot-style-3",
+   "name": "Vase Pot · Style 3",
+   "category": "vases-pots",
+   "image": "img/vase-pot-style-3.jpg"
+  },
+  {
+   "slug": "white-vase",
+   "name": "White Vase",
+   "category": "vases-pots",
+   "image": "img/white-vase.jpg"
+  },
+  {
+   "slug": "golden-vase",
+   "name": "Golden Vase",
+   "category": "vases-pots",
+   "image": "img/golden-vase.jpg",
+   "cutout": "img/decor/vase-gold-rim.png"
+  },
+  {
+   "slug": "silver-vase",
+   "name": "Silver Vase",
+   "category": "vases-pots",
+   "image": "img/silver-vase.jpg"
+  },
+  {
+   "slug": "ceramic-vase",
+   "name": "Ceramic Vase",
+   "category": "vases-pots",
+   "image": "img/ceramic-vase.jpg"
+  },
+  {
+   "slug": "candy-jar-style-1",
+   "name": "Candy Jar · Style 1",
+   "category": "candy-jars",
+   "image": "img/candy-jar-style-1.jpg"
+  },
+  {
+   "slug": "candy-jar-style-2",
+   "name": "Candy Jar · Style 2",
+   "category": "candy-jars",
+   "image": "img/candy-jar-style-2.jpg"
+  },
+  {
+   "slug": "candy-jar-style-3",
+   "name": "Candy Jar · Style 3",
+   "category": "candy-jars",
+   "image": "img/candy-jar-style-3.jpg",
+   "cutout": "img/decor/ginger-jar-gold-lattice.png"
+  },
+  {
+   "slug": "candy-jar-style-4",
+   "name": "Candy Jar · Style 4",
+   "category": "candy-jars",
+   "image": "img/candy-jar-style-4.jpg",
+   "cutout": "img/decor/ginger-jar-white-gold.png"
+  },
+  {
+   "slug": "candy-jar-style-5",
+   "name": "Candy Jar · Style 5",
+   "category": "candy-jars",
+   "image": "img/candy-jar-style-5.jpg"
+  },
+  {
+   "slug": "candy-jar-style-6",
+   "name": "Candy Jar · Style 6",
+   "category": "candy-jars",
+   "image": "img/candy-jar-style-6.jpg"
+  },
+  {
+   "slug": "candy-jar-style-7",
+   "name": "Candy Jar · Style 7",
+   "category": "candy-jars",
+   "image": "img/candy-jar-style-7.jpg"
+  },
+  {
+   "slug": "flower-hangings-style-1",
+   "name": "Flower Hangings · Style 1",
+   "category": "florals-foliage",
+   "image": "img/flower-hangings-style-1.jpg"
+  },
+  {
+   "slug": "flower-hangings-style-2",
+   "name": "Flower Hangings · Style 2",
+   "category": "florals-foliage",
+   "image": "img/flower-hangings-style-2.jpg"
+  },
+  {
+   "slug": "feathers-style-1",
+   "name": "Feathers · Style 1",
+   "category": "florals-foliage",
+   "image": "img/feathers-style-1.jpg"
+  },
+  {
+   "slug": "feathers-style-2",
+   "name": "Feathers · Style 2",
+   "category": "florals-foliage",
+   "image": "img/feathers-style-2.jpg"
+  },
+  {
+   "slug": "flower-colour-variation",
+   "name": "Flower Colour Variation",
+   "category": "florals-foliage",
+   "image": "img/flower-colour-variation.jpg"
+  },
+  {
+   "slug": "red-rose-bunch-style-1",
+   "name": "Red Rose Bunch · Style 1",
+   "category": "florals-foliage",
+   "image": "img/red-rose-bunch-style-1.jpg",
+   "cutout": "img/decor/floral-red-rose-bunch.png"
+  },
+  {
+   "slug": "red-rose-bunch-style-2",
+   "name": "Red Rose Bunch · Style 2",
+   "category": "florals-foliage",
+   "image": "img/red-rose-bunch-style-2.jpg"
+  },
+  {
+   "slug": "lilac-flower-style-1",
+   "name": "Lilac Flower · Style 1",
+   "category": "florals-foliage",
+   "image": "img/lilac-flower-style-1.jpg"
+  },
+  {
+   "slug": "blue-flower-style-1",
+   "name": "Blue Flower · Style 1",
+   "category": "florals-foliage",
+   "image": "img/blue-flower-style-1.jpg"
+  },
+  {
+   "slug": "yellow-flower",
+   "name": "Yellow Flower",
+   "category": "florals-foliage",
+   "image": "img/yellow-flower.jpg",
+   "cutout": "img/decor/floral-hydrangea-yellow.png"
+  },
+  {
+   "slug": "flower-bunch-style-1",
+   "name": "Flower Bunch · Style 1",
+   "category": "florals-foliage",
+   "image": "img/flower-bunch-style-1.jpg",
+   "cutout": "img/decor/floral-rose-blush-bunch.png"
+  },
+  {
+   "slug": "flower-bunch-style-2",
+   "name": "Flower Bunch · Style 2",
+   "category": "florals-foliage",
+   "image": "img/flower-bunch-style-2.jpg"
+  },
+  {
+   "slug": "flower-bunch-style-3",
+   "name": "Flower Bunch · Style 3",
+   "category": "florals-foliage",
+   "image": "img/flower-bunch-style-3.jpg"
+  },
+  {
+   "slug": "flower-bunch-style-4",
+   "name": "Flower Bunch · Style 4",
+   "category": "florals-foliage",
+   "image": "img/flower-bunch-style-4.jpg"
+  },
+  {
+   "slug": "red-flower",
+   "name": "Red Flower",
+   "category": "florals-foliage",
+   "image": "img/red-flower.jpg",
+   "cutout": "img/decor/floral-blossom-red.png"
+  },
+  {
+   "slug": "white-pink-flower",
+   "name": "White Pink Flower",
+   "category": "florals-foliage",
+   "image": "img/white-pink-flower.jpg"
+  },
+  {
+   "slug": "blue-flower-style-2",
+   "name": "Blue Flower · Style 2",
+   "category": "florals-foliage",
+   "image": "img/blue-flower-style-2.jpg"
+  },
+  {
+   "slug": "pink-flower",
+   "name": "Pink Flower",
+   "category": "florals-foliage",
+   "image": "img/pink-flower.jpg"
+  },
+  {
+   "slug": "lilac-flower-style-2",
+   "name": "Lilac Flower · Style 2",
+   "category": "florals-foliage",
+   "image": "img/lilac-flower-style-2.jpg"
+  },
+  {
+   "slug": "white-flower",
+   "name": "White Flower",
+   "category": "florals-foliage",
+   "image": "img/white-flower.jpg"
+  },
+  {
+   "slug": "peach-flower",
+   "name": "Peach Flower",
+   "category": "florals-foliage",
+   "image": "img/peach-flower.jpg"
+  },
+  {
+   "slug": "flower-bunch-style-5",
+   "name": "Flower Bunch · Style 5",
+   "category": "florals-foliage",
+   "image": "img/flower-bunch-style-5.jpg"
+  },
+  {
+   "slug": "flower-bunch-style-6",
+   "name": "Flower Bunch · Style 6",
+   "category": "florals-foliage",
+   "image": "img/flower-bunch-style-6.jpg"
+  },
+  {
+   "slug": "flower-bunch-style-7",
+   "name": "Flower Bunch · Style 7",
+   "category": "florals-foliage",
+   "image": "img/flower-bunch-style-7.jpg"
+  },
+  {
+   "slug": "leaf-bunch",
+   "name": "Leaf Bunch",
+   "category": "florals-foliage",
+   "image": "img/leaf-bunch.jpg",
+   "cutout": "img/decor/foliage-leaf-bunch.png"
+  }
+ ]
+}

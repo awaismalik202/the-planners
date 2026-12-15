@@ -1,0 +1,574 @@
+{
+ "_readme": "ONE footprint table read by BOTH the 2D plan and the 3D view (planner.js P.footprint). Metres. Every size here is an ESTIMATE (source: MARK's catalog-dimensions.csv, 15 Dec 2026) until the warehouse measures the real items. w = along the item's local x, d = depth, h = height (for hanging items: length of the fixture). mount: floor | table-top | hanging | ceiling-truss | stage.",
+ "estimated": true,
+ "heights": {
+  "_note": "Truss / ceiling height in metres. ESTIMATES pending Awais.",
+  "hall": 4.0,
+  "marquee": 4.5,
+  "min_clearance": 2.4,
+  "estimated": true
+ },
+ "stage": {
+  "_note": "Stage built from whole 1.2 x 2.4 m decks. Default 12 x 4.8 m (10 x 2 decks). Corporate 7.2 x 2.4 m (6 x 1 decks).",
+  "deck_w": 1.2,
+  "deck_d": 2.4,
+  "length": 12.0,
+  "depth": 4.8,
+  "corporate_length": 7.2,
+  "corporate_depth": 2.4
+ },
+ "tables": {
+  "round_r": 0.9,
+  "long_w": 4.8,
+  "long_d": 0.9,
+  "height": 0.76
+ },
+ "items": {
+  "mughal-pearl-palace": {
+   "w": 12.0,
+   "d": 4.5,
+   "h": 4.0,
+   "mount": "stage"
+  },
+  "sunehri-sheesh-mahal": {
+   "w": 12.0,
+   "d": 4.5,
+   "h": 3.6,
+   "mount": "stage"
+  },
+  "noor-e-mahal": {
+   "w": 12.0,
+   "d": 4.5,
+   "h": 4.5,
+   "mount": "stage"
+  },
+  "arabic-regal": {
+   "w": 12.0,
+   "d": 4.5,
+   "h": 3.6,
+   "mount": "stage"
+  },
+  "mughal-legacy": {
+   "w": 12.0,
+   "d": 4.5,
+   "h": 3.6,
+   "mount": "stage"
+  },
+  "imperial-aureus": {
+   "w": 12.0,
+   "d": 4.5,
+   "h": 3.6,
+   "mount": "stage"
+  },
+  "royal-elegance": {
+   "w": 12.0,
+   "d": 4.5,
+   "h": 4.0,
+   "mount": "stage"
+  },
+  "floral-pillars": {
+   "w": 12.0,
+   "d": 4.5,
+   "h": 3.0,
+   "mount": "stage"
+  },
+  "via-roma-classic": {
+   "w": 12.0,
+   "d": 4.5,
+   "h": 3.6,
+   "mount": "stage"
+  },
+  "drapery": {
+   "w": 2.4,
+   "d": 0.3,
+   "h": 3.6,
+   "mount": "floor"
+  },
+  "jahkora-panel": {
+   "w": 1.2,
+   "d": 0.3,
+   "h": 3.0,
+   "mount": "floor"
+  },
+  "chandelier-style-1": {
+   "w": 0.6,
+   "d": 0.6,
+   "h": 1.0,
+   "mount": "hanging"
+  },
+  "chandelier-style-2": {
+   "w": 0.8,
+   "d": 0.8,
+   "h": 2.5,
+   "mount": "hanging"
+  },
+  "chandelier-style-3": {
+   "w": 0.9,
+   "d": 0.9,
+   "h": 2.0,
+   "mount": "hanging"
+  },
+  "chandelier-style-4": {
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.8,
+   "mount": "hanging"
+  },
+  "chandelier-style-5": {
+   "w": 1.2,
+   "d": 1.2,
+   "h": 1.5,
+   "mount": "ceiling-truss"
+  },
+  "chandelier-style-6": {
+   "w": 1.0,
+   "d": 1.0,
+   "h": 1.2,
+   "mount": "ceiling-truss"
+  },
+  "shamadan-style-1": {
+   "w": 0.7,
+   "d": 0.7,
+   "h": 1.5,
+   "mount": "floor"
+  },
+  "shamadan-style-2": {
+   "w": 0.8,
+   "d": 0.8,
+   "h": 1.8,
+   "mount": "floor"
+  },
+  "shamadan-style-3": {
+   "w": 0.7,
+   "d": 0.7,
+   "h": 1.8,
+   "mount": "floor"
+  },
+  "shamadan-style-4": {
+   "w": 1.0,
+   "d": 0.6,
+   "h": 1.2,
+   "mount": "floor"
+  },
+  "shamadan-glass-style-1": {
+   "w": 0.12,
+   "d": 0.12,
+   "h": 0.22,
+   "mount": "table-top"
+  },
+  "shamadan-glass-style-2": {
+   "w": 0.12,
+   "d": 0.12,
+   "h": 0.22,
+   "mount": "table-top"
+  },
+  "shamadan-glass-style-3": {
+   "w": 0.12,
+   "d": 0.12,
+   "h": 0.22,
+   "mount": "table-top"
+  },
+  "shamadan-glass-style-4": {
+   "w": 0.12,
+   "d": 0.12,
+   "h": 0.22,
+   "mount": "table-top"
+  },
+  "candle-stand-style-1": {
+   "w": 0.4,
+   "d": 0.2,
+   "h": 0.6,
+   "mount": "table-top"
+  },
+  "candle-stand-style-2": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.7,
+   "mount": "table-top"
+  },
+  "candle-stand-style-3": {
+   "w": 0.3,
+   "d": 0.3,
+   "h": 0.9,
+   "mount": "table-top"
+  },
+  "candle-stand-style-4": {
+   "w": 0.5,
+   "d": 0.5,
+   "h": 0.9,
+   "mount": "table-top"
+  },
+  "candle-stand-style-5": {
+   "w": 0.45,
+   "d": 0.2,
+   "h": 0.9,
+   "mount": "table-top"
+  },
+  "candle-stand-style-6": {
+   "w": 0.2,
+   "d": 0.2,
+   "h": 0.45,
+   "mount": "table-top"
+  },
+  "metal-candle-stand": {
+   "w": 0.3,
+   "d": 0.3,
+   "h": 0.8,
+   "mount": "table-top"
+  },
+  "lantern": {
+   "w": 0.25,
+   "d": 0.25,
+   "h": 0.5,
+   "mount": "table-top"
+  },
+  "candles": {
+   "w": 1.0,
+   "d": 0.5,
+   "h": 0.25,
+   "mount": "table-top"
+  },
+  "candle-tunnel": {
+   "w": 2.4,
+   "d": 3.0,
+   "h": 2.7,
+   "mount": "floor"
+  },
+  "leaf-stand": {
+   "w": 0.6,
+   "d": 0.6,
+   "h": 1.8,
+   "mount": "floor"
+  },
+  "flower-stand": {
+   "w": 1.0,
+   "d": 1.0,
+   "h": 2.4,
+   "mount": "floor"
+  },
+  "lamp-stand": {
+   "w": 0.6,
+   "d": 0.6,
+   "h": 2.7,
+   "mount": "floor"
+  },
+  "flower-crystal-hangings": {
+   "w": 2.4,
+   "d": 2.4,
+   "h": 1.5,
+   "mount": "ceiling-truss"
+  },
+  "lamp-prop": {
+   "w": 0.4,
+   "d": 0.4,
+   "h": 0.7,
+   "mount": "table-top"
+  },
+  "hanging-prop": {
+   "w": 0.9,
+   "d": 0.9,
+   "h": 0.9,
+   "mount": "hanging"
+  },
+  "wooden-tables": {
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.75,
+   "mount": "floor"
+  },
+  "crystal-tables": {
+   "w": 0.5,
+   "d": 0.5,
+   "h": 0.6,
+   "mount": "floor"
+  },
+  "wooden-rack-style-1": {
+   "w": 1.2,
+   "d": 0.4,
+   "h": 1.8,
+   "mount": "floor"
+  },
+  "wooden-rack-style-2": {
+   "w": 0.9,
+   "d": 0.35,
+   "h": 1.8,
+   "mount": "floor"
+  },
+  "wooden-rack-style-3": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.75,
+   "mount": "floor"
+  },
+  "wooden-rack-style-4": {
+   "w": 0.6,
+   "d": 0.35,
+   "h": 1.5,
+   "mount": "floor"
+  },
+  "wooden-rack-style-5": {
+   "w": 1.0,
+   "d": 0.35,
+   "h": 1.2,
+   "mount": "floor"
+  },
+  "blue-vase": {
+   "w": 0.25,
+   "d": 0.25,
+   "h": 0.6,
+   "mount": "table-top"
+  },
+  "sea-green-vase": {
+   "w": 0.25,
+   "d": 0.25,
+   "h": 0.7,
+   "mount": "table-top"
+  },
+  "black-vase": {
+   "w": 0.15,
+   "d": 0.15,
+   "h": 0.6,
+   "mount": "table-top"
+  },
+  "black-gold-vase": {
+   "w": 0.25,
+   "d": 0.25,
+   "h": 0.8,
+   "mount": "table-top"
+  },
+  "vase-pot-style-1": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.3,
+   "mount": "floor"
+  },
+  "vase-pot-style-2": {
+   "w": 0.3,
+   "d": 0.3,
+   "h": 0.3,
+   "mount": "floor"
+  },
+  "vase-pot-style-3": {
+   "w": 0.25,
+   "d": 0.25,
+   "h": 0.25,
+   "mount": "table-top"
+  },
+  "white-vase": {
+   "w": 0.2,
+   "d": 0.2,
+   "h": 0.45,
+   "mount": "table-top"
+  },
+  "golden-vase": {
+   "w": 0.2,
+   "d": 0.2,
+   "h": 0.5,
+   "mount": "table-top"
+  },
+  "silver-vase": {
+   "w": 0.2,
+   "d": 0.2,
+   "h": 0.5,
+   "mount": "table-top"
+  },
+  "ceramic-vase": {
+   "w": 0.15,
+   "d": 0.15,
+   "h": 0.3,
+   "mount": "table-top"
+  },
+  "candy-jar-style-1": {
+   "w": 0.2,
+   "d": 0.2,
+   "h": 0.35,
+   "mount": "table-top"
+  },
+  "candy-jar-style-2": {
+   "w": 0.2,
+   "d": 0.2,
+   "h": 0.35,
+   "mount": "table-top"
+  },
+  "candy-jar-style-3": {
+   "w": 0.25,
+   "d": 0.25,
+   "h": 0.4,
+   "mount": "table-top"
+  },
+  "candy-jar-style-4": {
+   "w": 0.25,
+   "d": 0.25,
+   "h": 0.45,
+   "mount": "table-top"
+  },
+  "candy-jar-style-5": {
+   "w": 0.3,
+   "d": 0.3,
+   "h": 0.5,
+   "mount": "table-top"
+  },
+  "candy-jar-style-6": {
+   "w": 0.25,
+   "d": 0.25,
+   "h": 0.4,
+   "mount": "table-top"
+  },
+  "candy-jar-style-7": {
+   "w": 0.2,
+   "d": 0.2,
+   "h": 0.5,
+   "mount": "table-top"
+  },
+  "flower-hangings-style-1": {
+   "w": 0.5,
+   "d": 0.5,
+   "h": 1.5,
+   "mount": "hanging"
+  },
+  "flower-hangings-style-2": {
+   "w": 0.3,
+   "d": 0.3,
+   "h": 2.0,
+   "mount": "hanging"
+  },
+  "feathers-style-1": {
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.9,
+   "mount": "table-top"
+  },
+  "feathers-style-2": {
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.9,
+   "mount": "table-top"
+  },
+  "flower-colour-variation": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.45,
+   "mount": "table-top"
+  },
+  "red-rose-bunch-style-1": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.45,
+   "mount": "table-top"
+  },
+  "red-rose-bunch-style-2": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.5,
+   "mount": "table-top"
+  },
+  "lilac-flower-style-1": {
+   "w": 0.2,
+   "d": 0.2,
+   "h": 0.6,
+   "mount": "table-top"
+  },
+  "blue-flower-style-1": {
+   "w": 0.2,
+   "d": 0.2,
+   "h": 0.6,
+   "mount": "table-top"
+  },
+  "yellow-flower": {
+   "w": 0.2,
+   "d": 0.2,
+   "h": 0.6,
+   "mount": "table-top"
+  },
+  "flower-bunch-style-1": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.45,
+   "mount": "table-top"
+  },
+  "flower-bunch-style-2": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.45,
+   "mount": "table-top"
+  },
+  "flower-bunch-style-3": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.45,
+   "mount": "table-top"
+  },
+  "flower-bunch-style-4": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.45,
+   "mount": "table-top"
+  },
+  "red-flower": {
+   "w": 0.4,
+   "d": 0.25,
+   "h": 0.9,
+   "mount": "table-top"
+  },
+  "white-pink-flower": {
+   "w": 0.4,
+   "d": 0.25,
+   "h": 0.9,
+   "mount": "table-top"
+  },
+  "blue-flower-style-2": {
+   "w": 0.4,
+   "d": 0.25,
+   "h": 0.9,
+   "mount": "table-top"
+  },
+  "pink-flower": {
+   "w": 0.4,
+   "d": 0.25,
+   "h": 0.9,
+   "mount": "table-top"
+  },
+  "lilac-flower-style-2": {
+   "w": 0.4,
+   "d": 0.25,
+   "h": 0.9,
+   "mount": "table-top"
+  },
+  "white-flower": {
+   "w": 0.4,
+   "d": 0.25,
+   "h": 0.9,
+   "mount": "table-top"
+  },
+  "peach-flower": {
+   "w": 0.4,
+   "d": 0.25,
+   "h": 0.9,
+   "mount": "table-top"
+  },
+  "flower-bunch-style-5": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.45,
+   "mount": "table-top"
+  },
+  "flower-bunch-style-6": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.45,
+   "mount": "table-top"
+  },
+  "flower-bunch-style-7": {
+   "w": 0.35,
+   "d": 0.35,
+   "h": 0.45,
+   "mount": "table-top"
+  },
+  "leaf-bunch": {
+   "w": 0.3,
+   "d": 0.3,
+   "h": 0.45,
+   "mount": "table-top"
+  }
+ }
+}
