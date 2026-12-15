@@ -1,15 +1,16 @@
 {
- "_readme": "ONE footprint table read by BOTH the 2D plan and the 3D view (planner.js P.footprint). Metres. Every size here is an ESTIMATE (source: MARK's catalog-dimensions.csv, 15 Dec 2026) until the warehouse measures the real items. w = along the item's local x, d = depth, h = height (for hanging items: length of the fixture). mount: floor | table-top | hanging | ceiling-truss | stage.",
+ "_readme": "ONE footprint table read by BOTH the 2D plan and the 3D view (planner.js P.footprint). Metres. Every size here is an ESTIMATE (source: MARK's catalog-dimensions.csv, 15 Dec 2026) until the warehouse measures the real items. w = along the item's local x, d = depth, h = height (for hanging items: length of the fixture). mount: floor | table-top | hanging | ceiling-truss | stage. Awais (15 Dec 2026): all sizes stay labelled estimated, including the 41 items MARK flagged.",
  "estimated": true,
  "heights": {
-  "_note": "Truss / ceiling height in metres. ESTIMATES pending Awais.",
+  "_note": "Truss / ceiling height in metres. CONFIRMED by Awais (15 Dec 2026) as approximate: marquee about 4.5 m, hall about 4.0 m. Values kept. The UI still labels sizes as estimated.",
   "hall": 4.0,
   "marquee": 4.5,
   "min_clearance": 2.4,
-  "estimated": true
+  "estimated": true,
+  "confirmed_by_awais": "approximate"
  },
  "stage": {
-  "_note": "Stage built from whole 1.2 x 2.4 m decks. Default 12 x 4.8 m (10 x 2 decks). Corporate 7.2 x 2.4 m (6 x 1 decks).",
+  "_note": "Stage built from whole 1.2 x 2.4 m decks. Default 12 x 4.8 m (10 x 2 decks). Corporate 7.2 x 2.4 m (6 x 1 decks), accepted by Awais as an estimate (15 Dec 2026). All sizes stay labelled estimated in the UI.",
   "deck_w": 1.2,
   "deck_d": 2.4,
   "length": 12.0,
