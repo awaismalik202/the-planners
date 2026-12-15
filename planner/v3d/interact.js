@@ -3,8 +3,11 @@
    - Picking: raycast against sync.pickables() (instanced meshes resolve instanceId -> {kind, id} via sync.resolve).
    - Tap selects, tap on empty floor deselects. Drag on the floor plane: live P.setPos(..., true), one P.commit() on
      release (one undo step). Snap and clamping are P.setPos's, so they match the 2D plan.
-   - Rotate: gold ring handle around the selected item (P.setRot live, commit on release), the toolbar buttons and
-     Q / E (15 degrees, Shift = 5 degrees fine). Keys are ignored while focus is in a form field.
+   - Rotate: gold ring handle around the selected item (P.setRot live, commit on release; P's 15-degree snap, or
+     {noSnap:true} while Shift is held), the toolbar buttons and Q / E (15 degrees, Shift = 5 degrees fine). Keys are
+     ignored while focus is in a form field.
+   - Screen-reader announcements (P.announce) fire once per committed action, never during a live drag; all English
+     strings live in TEXT below so a Roman Urdu set can be added in one place.
    - Touch: one finger on an item drags it, one finger on empty floor orbits, two fingers pinch / pan (OrbitControls).
      Two-finger twist-to-rotate only behind ?twist=1 (approved default: off).
    - Camera presets are lerp targets via ctx.moveCamera (not teleports); orbit is clamped to the venue.
@@ -14,6 +17,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 
 var STEP = Math.PI / 12, FINE = Math.PI / 36, HANDLE_GAP = 0.45;
+/* All announcement strings (English). {item} is P.label(s). Add a Roman Urdu set here later and pick it in say(). */
+var TEXT = {
+  select: function (item) { return item + ' selected. Arrow keys move, Q or E rotates.'; },
+  rotate: function (item, deg) { return item + ' turned to ' + deg + '\u00B0.'; },
+  camera: function (name) { return 'Camera view: ' + name + '.'; },
+  cameraNames: { overview: 'Overview', top: 'Top', entrance: 'Entrance', stage: 'Stage', guest: 'Guest view' }
+};
+function degOf(rad) { var d = Math.round(rad * 180 / Math.PI) % 360; return d < 0 ? d + 360 : d; }
 function wrapA(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
 function inField(t) { return !!(t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable || (t.closest && t.closest('dialog')))); }
 function keyOf(s) { return s.kind === 'table' ? 't:' + s.id : s.kind === 'chair' ? 'c:' + s.id : s.kind === 'prop' ? 'p:' + s.id : s.kind; }
@@ -21,7 +32,7 @@ function keyOf(s) { return s.kind === 'table' ? 't:' + s.id : s.kind === 'chair'
 export function createInteract(ctx, P, sync, room, walk) {
   var canvas = ctx.canvas, host = ctx.host, camera = ctx.camera, rc = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), v3 = new THREE.Vector3(), nd = new THREE.Vector2();
   var TWIST = /[?&]twist=1(&|$)/.test(location.search), coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-  var drag = null, tap = null, hoverT = 0, touches = {}, tweenEnd = 0, tbTimer = 0, venueKey = '';
+  var drag = null, tap = null, hoverT = 0, touches = {}, venueKey = '';
   var tb = host.querySelector('#seltb'), tbName = host.querySelector('#seltb-name');
   var offs = [];
   function on(el, type, fn, opt) { if (!el) return; el.addEventListener(type, fn, opt); offs.push(function () { el.removeEventListener(type, fn, opt); }); }
@@ -65,10 +76,18 @@ export function createInteract(ctx, P, sync, room, walk) {
   function hitHandle(e) { if (!handle.visible) return false; setNdc(e); return rc.intersectObject(handle, false).length > 0; }
   function angleAt(e, info) { var g = ground(e); return g ? Math.atan2(-(g.x - info.x), g.z - info.y) : null; }
 
-  function cancelTween() { if (performance.now() < tweenEnd) { tweenEnd = 0; ctx.moveCamera(camera.position.clone(), ctx.controls.target.clone(), true); } }
+  function cancelTween() { if (ctx.isTweening && ctx.isTweening()) ctx.cancelCameraTween(); }
+  /* One announcement per committed action. Never called from a live (pointermove) path. */
+  function say(text) { if (P.announce && text) P.announce(text); }
+  function sayRotation(s) { var i = s && P.info(s); if (i) say(TEXT.rotate(P.label(s), degOf(i.rot))); }
+  /* Rotate by a delta through P (exact step, no snap), committed as one undo step. Returns the (possibly re-ided) selection. */
+  function turn(s, delta) {
+    var i = P.info(s); if (!i) return s; var ns = P.setRot(s, i.rot + delta, false, { noSnap: true }) || s; sayRotation(ns); return ns;
+  }
   function endGesture(commit) {
     if (!drag) return; var d = drag; drag = null;
     if (commit && d.moved) P.commit();
+    if (commit) { if (d.mode === 'move' && d.newSel && P.info(d.sel)) say(TEXT.select(P.label(d.sel))); else if (d.moved && (d.mode === 'rot' || d.mode === 'twist')) sayRotation(d.sel); }
     ctx.controls.enabled = true; host.classList.remove('dragging');
     try { if (canvas.hasPointerCapture(d.id)) canvas.releasePointerCapture(d.id); } catch (er) {}
     ctx.requestRender();
@@ -98,8 +117,9 @@ export function createInteract(ctx, P, sync, room, walk) {
     var ref = pick(e);
     if (ref) {
       ctx.controls.enabled = false; try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+      var prevSel = P.getSel(), newSel = !(prevSel && prevSel.kind === ref.kind && prevSel.id === ref.id);
       P.setSel(ref); var info2 = P.info(P.getSel()), g = ground(e);
-      drag = { mode: 'move', id: e.pointerId, pt: e.pointerType, sel: { kind: ref.kind, id: ref.id }, ox: g && info2 ? info2.x - g.x : 0, oy: g && info2 ? info2.y - g.z : 0, sx: e.clientX, sy: e.clientY, moved: false };
+      drag = { mode: 'move', newSel: newSel, id: e.pointerId, pt: e.pointerType, sel: { kind: ref.kind, id: ref.id }, ox: g && info2 ? info2.x - g.x : 0, oy: g && info2 ? info2.y - g.z : 0, sx: e.clientX, sy: e.clientY, moved: false };
       e.preventDefault();
     } else tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
   }
@@ -118,7 +138,7 @@ export function createInteract(ctx, P, sync, room, walk) {
         if (!drag.moved) { drag.moved = true; }
         /* accumulate so dragging past +-180 keeps turning */
         drag.acc = (drag.acc || 0) + d; drag.a0 = a;
-        drag.sel = P.setRot(drag.sel, drag.rot0 + drag.acc, true) || drag.sel; return;
+        drag.sel = P.setRot(drag.sel, drag.rot0 + drag.acc, true, e.shiftKey ? { noSnap: true } : undefined) || drag.sel; return;
       }
       if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < thresh(e)) return;
       if (!drag.moved) host.classList.add('dragging');
@@ -146,7 +166,7 @@ export function createInteract(ctx, P, sync, room, walk) {
     var a = document.activeElement; if (!(a === document.body || a === canvas || host.contains(a))) return;
     var s = P.getSel(); if (!s) return;
     e.preventDefault(); e.stopPropagation(); if (drag) return;
-    P.rotateBy(s, (k === 'q' ? -1 : 1) * (e.shiftKey ? FINE : STEP));
+    turn(s, (k === 'q' ? -1 : 1) * (e.shiftKey ? FINE : STEP));
   }, true);
 
   // ---- drop from the inventory panel ----
@@ -163,8 +183,7 @@ export function createInteract(ctx, P, sync, room, walk) {
   on(tb, 'click', function (e) {
     var b = e.target.closest('button[data-act]'); if (!b) return; var s = P.getSel(); if (!s) return;
     var a = b.getAttribute('data-act'), st = e.shiftKey ? FINE : STEP;
-    if (a === 'left') P.rotateBy(s, -st); else if (a === 'right') P.rotateBy(s, st); else if (a === 'dup') P.duplicate(s); else if (a === 'del') P.remove(s);
-    clearTimeout(tbTimer); tbTimer = setTimeout(function () { P.commit(); }, 350);
+    if (a === 'left') turn(s, -st); else if (a === 'right') turn(s, st); else if (a === 'dup') P.duplicate(s); else if (a === 'del') P.remove(s); // dup / del commit and announce themselves
   });
   function placeToolbar() {
     var s = P.getSel(), info = s && P.info(s);
@@ -199,8 +218,8 @@ export function createInteract(ctx, P, sync, room, walk) {
       tgt.set(S.stage.x, 1.0, S.stage.y);
     } else { cur = 'overview'; pos.set(v.w / 2, R * 0.82, v.h / 2 + R * 0.62); }
     tgt.x = Math.max(0, Math.min(v.w, tgt.x)); tgt.z = Math.max(0, Math.min(v.h, tgt.z));
-    if (!instant && !P.REDUCED) tweenEnd = performance.now() + 700;
     ctx.moveCamera(pos, tgt, instant);
+    if (!instant) say(TEXT.camera(TEXT.cameraNames[cur]));
     host.querySelectorAll('[data-cam]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cam') === name)); });
     host.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === (name === 'guest' ? 'guest' : 'orbit'))); });
   }
@@ -221,16 +240,12 @@ export function createInteract(ctx, P, sync, room, walk) {
   }
   var t0 = performance.now();
 
-  // ---- teardown. view3d.js has no interact hide/destroy hook yet, so wrap the scene's (requested as a proper hook). ----
+  // ---- teardown: view3d.js calls hide() from view.hide and destroy() from view.destroy (ctx.dispose then disposes the controls) ----
   function hide() { endGesture(true); tap = null; touches = {}; handle.visible = false; if (tb) tb.hidden = true; }
   function destroy() {
-    hide(); clearTimeout(tbTimer); offs.forEach(function (f) { f(); }); offs = [];
-    try { controls.dispose(); } catch (er) {}
+    hide(); offs.forEach(function (f) { f(); }); offs = [];
     ctx.scene.remove(handle); handle.geometry.dispose(); hMat.dispose();
   }
-  var baseVis = ctx.setVisible, baseDispose = ctx.dispose;
-  ctx.setVisible = function (vis) { if (!vis) hide(); return baseVis(vis); };
-  ctx.dispose = function () { destroy(); return baseDispose(); };
 
   return { preset: preset, spawnPoint: spawnPoint, frame: frame, placeToolbar: placeToolbar, hide: hide, destroy: destroy };
 }
