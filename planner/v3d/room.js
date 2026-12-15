@@ -1,0 +1,116 @@
+/* Static shell: floor, walls, roof/ceiling, entrance. Rebuilt only when the venue changes. Also stage and dance floor. */
+import * as THREE from 'three';
+import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
+import { rotY } from './scene.js';
+
+function canvasTex(w, h, draw, repeat) {
+  var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } return t;
+}
+var floorTex, stripeTex, danceTex, blobTex;
+function textures() {
+  if (floorTex) return;
+  floorTex = canvasTex(256, 256, function (g, w, h) {
+    g.fillStyle = '#e9dfcb'; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#e4d8c0' : '#ece3cf'; g.fillRect(i * 64 + 1, j * 64 + 1, 62, 62); }
+    g.strokeStyle = 'rgba(120,100,70,.35)'; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
+  }, true);
+  stripeTex = canvasTex(128, 16, function (g, w, h) { g.fillStyle = '#f7f1e6'; g.fillRect(0, 0, w, h); g.fillStyle = '#efe6d6'; for (var i = 0; i < 8; i++) g.fillRect(i * 16, 0, 8, h); }, true);
+  danceTex = canvasTex(128, 128, function (g, w, h) { for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#d9bb78' : '#f3e6c4'; g.fillRect(i * 32, j * 32, 32, 32); } }, true);
+  blobTex = canvasTex(64, 64, function (g, w, h) { var r = g.createRadialGradient(32, 32, 2, 32, 32, 30); r.addColorStop(0, 'rgba(40,30,15,.55)'); r.addColorStop(1, 'rgba(40,30,15,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+}
+export function getBlobTex() { textures(); return blobTex; }
+
+function plane(w, h, uvx, uvy) { var g = new THREE.PlaneGeometry(w, h); if (uvx || uvy) { var uv = g.attributes.uv; for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (uvx || 1), uv.getY(i) * (uvy || 1)); } return g; }
+
+export function createRoom(ctx) {
+  textures();
+  var group = new THREE.Group(); ctx.scene.add(group);
+  var cur = null, H = 5.5, info = { ceilingY: function () { return 5.5; } };
+  var mFloor = new THREE.MeshLambertMaterial({ map: floorTex }), mWall = new THREE.MeshLambertMaterial({ map: stripeTex }), mHall = new THREE.MeshLambertMaterial({ color: 0xf3ece0 });
+  var mTrim = new THREE.MeshLambertMaterial({ color: 0xb8a584 }), mDoor = new THREE.MeshLambertMaterial({ color: 0x3d4a3a }), mRoof = new THREE.MeshLambertMaterial({ color: 0xf6f0e4 });
+  function build(v) {
+    if (cur === v.id) return; cur = v.id;
+    while (group.children.length) { var o = group.children.pop(); if (o.geometry) o.geometry.dispose(); }
+    var w = v.w, h = v.h, mq = v.type === 'marquee', truss = ctx.P.trussHeight(v.type) /* estimate, see data/footprints.json */, eave = mq ? 3.2 : truss, peak = mq ? 7 : truss; H = peak;
+    var floor = new THREE.Mesh(plane(w, h, w / 2, h / 2), mFloor); floor.rotation.x = -Math.PI / 2; floor.position.set(w / 2, 0, h / 2); group.add(floor);
+    var geos = [];
+    function wall(width, height, x, z, ry) { var g = plane(width, height, width / 3, 1); g.rotateY(ry); g.translate(x, height / 2, z); geos.push(g); }
+    wall(w, eave, w / 2, 0, 0); wall(w, eave, w / 2, h, Math.PI); wall(h, eave, 0, h / 2, Math.PI / 2); wall(h, eave, w, h / 2, -Math.PI / 2);
+    var walls = new THREE.Mesh(mergeGeometries(geos), mq ? mWall : mHall); group.add(walls); geos.forEach(function (g) { g.dispose(); });
+    if (mq) {
+      // roof: two slopes + two gables, normals facing down (visible from inside only)
+      var pos = [];
+      function tri(a, b, c) { pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); }
+      function quad(a, b, c, d) { tri(a, b, c); tri(a, c, d); }
+      quad([0, eave, 0], [w, eave, 0], [w, peak, h / 2], [0, peak, h / 2]);
+      quad([0, peak, h / 2], [w, peak, h / 2], [w, eave, h], [0, eave, h]);
+      tri([0, eave, 0], [0, peak, h / 2], [0, eave, h]); tri([w, eave, 0], [w, eave, h], [w, peak, h / 2]);
+      var rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.computeVertexNormals();
+      var roof = new THREE.Mesh(rg, mRoof); group.add(roof);
+      info.ceilingY = function (x, z) { var t = 1 - Math.abs(z - h / 2) / (h / 2), roof = eave + (peak - eave) * Math.max(0, Math.min(1, t)); return Math.min(truss, roof - 0.15); /* hanging items hang from the truss, or from the roof where it is lower */ };
+    } else {
+      var ceil = new THREE.Mesh(plane(w, h), mHall); ceil.rotation.x = Math.PI / 2; ceil.position.set(w / 2, truss, h / 2); group.add(ceil);
+      var tg = []; // wainscot + cornice trims
+      function band(bw, bh, bd, x, y, z) { var g = new THREE.BoxGeometry(bw, bh, bd); g.translate(x, y, z); tg.push(g); }
+      band(w, 1.0, 0.12, w / 2, 0.5, 0.06); band(w, 1.0, 0.12, w / 2, 0.5, h - 0.06); band(0.12, 1.0, h, 0.06, 0.5, h / 2); band(0.12, 1.0, h, w - 0.06, 0.5, h / 2);
+      var ty = truss - 0.1; band(w, 0.25, 0.3, w / 2, ty, 0.15); band(w, 0.25, 0.3, w / 2, ty, h - 0.15); band(0.3, 0.25, h, 0.15, ty, h / 2); band(0.3, 0.25, h, w - 0.15, ty, h / 2);
+      group.add(new THREE.Mesh(mergeGeometries(tg), mTrim)); tg.forEach(function (g) { g.dispose(); });
+      info.ceilingY = function () { return truss; };
+    }
+    var door = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 0.2), mDoor); door.position.set(w / 2, 1.5, h - 0.05); group.add(door);
+    ctx.requestRender();
+  }
+  info.group = group; info.build = build; info.height = function () { return H; };
+  return info;
+}
+
+/* Stage (platform + backdrop + columns) and dance floor. Both are moved by sync.js. */
+export function createStage(ctx) {
+  textures();
+  var g = new THREE.Group(); g.userData.ref = { kind: 'stage', id: 'stage' }; ctx.scene.add(g);
+  var key = '', loader = new THREE.TextureLoader(), texCache = {};
+  var mPlat = new THREE.MeshLambertMaterial({ color: 0x3d4a3a }), mGold = new THREE.MeshLambertMaterial({ color: 0xc9a24b }), mCarpet = new THREE.MeshLambertMaterial({ color: 0xece0c6 });
+  var mBack = new THREE.MeshLambertMaterial({ color: 0xe8ddd0, side: THREE.DoubleSide });
+  var backdrop = null;
+  function setDesign(slug) {
+    if (!slug) { mBack.map = null; mBack.color.set(0xe8ddd0); mBack.needsUpdate = true; ctx.requestRender(); return; }
+    function apply(t) { mBack.map = t; mBack.color.set(0xffffff); mBack.needsUpdate = true; fit(t); ctx.requestRender(); }
+    if (texCache[slug]) return apply(texCache[slug]);
+    loader.load('img/stage/' + slug + '.jpg', function (t) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texCache[slug] = t; apply(t); }, undefined, function () { mBack.map = null; mBack.color.set(0xe8ddd0); mBack.needsUpdate = true; });
+  }
+  var bw = 12, bh = 3.8, mSeam = new THREE.LineBasicMaterial({ color: 0x8a7650 });
+  function fit(t) { // cover-crop the photo onto the backdrop plane
+    if (!t || !t.image) return; var ia = t.image.width / t.image.height, pa = bw / bh;
+    if (ia > pa) { t.repeat.set(pa / ia, 1); t.offset.set((1 - pa / ia) / 2, 0); } else { t.repeat.set(1, ia / pa); t.offset.set(0, (1 - ia / pa) / 2); }
+  }
+  function rebuild(w, d, hgt) {
+    while (g.children.length) { var o = g.children.pop(); o.geometry.dispose(); }
+    bw = w; bh = hgt; var t = 0.6;
+    function add(geo, mat, x, y, z) { var m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.userData.ref = g.userData.ref; g.add(m); return m; }
+    add(new THREE.BoxGeometry(w, t, d), mPlat, 0, t / 2, 0);
+    add(new THREE.BoxGeometry(w - 0.3, 0.04, d - 0.3), mCarpet, 0, t + 0.02, 0);
+    add(new THREE.BoxGeometry(w + 0.1, 0.1, d + 0.1), mGold, 0, t - 0.03, 0);
+    add(new THREE.BoxGeometry(4, 0.2, 0.9), mCarpet, 0, 0.1, d / 2 + 0.45); add(new THREE.BoxGeometry(4, 0.4, 0.5), mCarpet, 0, 0.2, d / 2 + 0.1);
+    backdrop = add(new THREE.PlaneGeometry(w, bh), mBack, 0, t + bh / 2, -d / 2 + 0.1);
+    [-1, 1].forEach(function (s) { add(new THREE.CylinderGeometry(0.22, 0.26, bh, 12), mGold, s * (w / 2 - 0.3), t + bh / 2, -d / 2 + 0.3); });
+    add(new THREE.BoxGeometry(w, 0.3, 0.3), mGold, 0, t + bh + 0.1, -d / 2 + 0.3);
+    // deck seams: the stage is built from whole 1.2 x 2.4 m decks (data/footprints.json)
+    var dk = (ctx.P.config().stage) || {}, dw = dk.deck_w || 1.2, dd = dk.deck_d || 2.4, pts = [], x, z;
+    for (x = -w / 2 + dw; x < w / 2 - 0.01; x += dw) pts.push(x, t + 0.05, -d / 2, x, t + 0.05, d / 2);
+    for (z = -d / 2 + dd; z < d / 2 - 0.01; z += dd) pts.push(-w / 2, t + 0.05, z, w / 2, t + 0.05, z);
+    var lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); var seams = new THREE.LineSegments(lg, mSeam); seams.userData.ref = g.userData.ref; g.add(seams);
+    fit(mBack.map);
+  }
+  function backdropH(S) { var f = S.stageDesign ? ctx.P.footprint(S.stageDesign).h : 3.8, cap = ctx.P.trussHeight(ctx.P.venue().type) - 0.6 - 0.35; return Math.max(2.2, Math.min(f, cap)); }
+  return {
+    group: g,
+    update: function (S) { var hg = backdropH(S), k = S.stage.w + 'x' + S.stage.h + 'x' + hg; if (k !== key) { key = k; rebuild(S.stage.w, S.stage.h, hg); } if (g.userData.design !== S.stageDesign) { g.userData.design = S.stageDesign; setDesign(S.stageDesign); } }
+  };
+}
+export function createDance(ctx) {
+  textures(); var m = new THREE.Mesh(new THREE.BoxGeometry(1, 0.08, 1), new THREE.MeshLambertMaterial({ map: danceTex })); m.userData.ref = { kind: 'dance', id: 'dance' }; ctx.scene.add(m);
+  var size = 0;
+  return { mesh: m, update: function (S) { var d = S.danceRect; m.visible = !!d; if (d && d.w !== size) { size = d.w; m.scale.set(d.w, 1, d.h); m.material.map.repeat.set(d.w / 4, d.h / 4); m.material.map.needsUpdate = true; } } };
+}
