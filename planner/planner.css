@@ -130,3 +130,8 @@ footer.site{margin-top:var(--space-5)}
 @media (max-width:640px){.scene-hint{display:none}}
 
 .card .ph{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:var(--color-primary-light);color:#6b6256;font-size:.8rem;text-align:center;padding:8px}
+/* Narrow phones: keep the walk hint toast clear of Snapshot / Use 2D plan, and the ?debug=1 overlay clear of the camera buttons. */
+@media (max-width:48rem){
+ .scene > div[role="status"]{bottom:80px!important;max-width:96%!important}
+ .scene > div[aria-hidden="true"][style*="ui-monospace"]{top:100px!important;bottom:auto!important;left:6px!important}
+}

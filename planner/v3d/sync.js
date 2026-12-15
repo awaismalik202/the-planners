@@ -136,7 +136,7 @@ export function createSync(ctx, P, room, stage, dance) {
         nSp++; buildAtlas(); var rc = atlas.rect[it.cutout], h = Math.max(0.2, fp.h) * d.s, asp = rc ? rc[4] : 0.6;
         bbPush(d.x, hang ? top - h : base + 0.02, d.y, h * asp, h, rc, ref);
       } else tintCol.set(m.tint || tintDefaults[m.gen] || '#ffffff'); propPool(m.gen).push(compose(d.x, hang ? top - sz.maxY * k * d.s : base, d.y, d.rot, d.s * k), ref, WHITE, tintCol);
-      if (!hang && base === 0) shadowPool.push(compose(d.x, 0.02, d.y, d.rot, 1).scale(sv.set(Math.max(0.5, fp.w * 1.3 + 0.2), 1, Math.max(0.5, fp.d * 1.3 + 0.2))), null);
+      if (!hang && base === 0 && m.gen !== 'tunnel') shadowPool.push(compose(d.x, 0.02, d.y, d.rot, 1).scale(sv.set(Math.max(0.5, fp.w * 1.3 + 0.2), 1, Math.max(0.5, fp.d * 1.3 + 0.2))), null);
     });
     bbOrient(true);
     roundPool.end(); longPool.end(); chairPool.end(); cordPool.end(); shadowPool.end(); for (var k2 in propPools) propPools[k2].end();

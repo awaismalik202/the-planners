@@ -28,7 +28,20 @@ export function createRoom(ctx) {
   textures();
   var group = new THREE.Group(); ctx.scene.add(group);
   var cur = null, H = 5.5, info = { ceilingY: function () { return 5.5; } };
+  /* Marquee wall stripes: max anisotropy, and fade the stripe contrast toward the plain average colour with view
+     distance (shader only, no extra draw calls), so distant walls in preset C no longer shimmer. */
+  if (ctx.renderer && ctx.renderer.capabilities) stripeTex.anisotropy = Math.min(16, ctx.renderer.capabilities.getMaxAnisotropy());
   var mFloor = new THREE.MeshLambertMaterial({ map: floorTex }), mWall = new THREE.MeshLambertMaterial({ map: stripeTex }), mHall = new THREE.MeshLambertMaterial({ color: 0xf3ece0 });
+  mWall.onBeforeCompile = function (sh) {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', [
+      '#ifdef USE_MAP',
+      'vec4 tpTexel = texture2D( map, vMapUv );',
+      'float tpFade = 1.0 - smoothstep( 10.0, 34.0, length( vViewPosition ) );',
+      'tpTexel.rgb = mix( vec3( 0.905, 0.855, 0.765 ), tpTexel.rgb, tpFade );',
+      'diffuseColor *= tpTexel;',
+      '#endif'].join(String.fromCharCode(10)));
+  };
+  mWall.customProgramCacheKey = function () { return 'tp-wall-fade'; };
   var mTrim = new THREE.MeshLambertMaterial({ color: 0xb8a584 }), mDoor = new THREE.MeshLambertMaterial({ color: 0x3d4a3a }), mRoof = new THREE.MeshLambertMaterial({ color: 0xf6f0e4 });
   function paint(q, hex) { if (q.index) q = q.toNonIndexed(); q.deleteAttribute('uv'); var c = new THREE.Color(hex), n = q.attributes.position.count, a = new Float32Array(n * 3); for (var i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } q.setAttribute('color', new THREE.BufferAttribute(a, 3)); return q; }
   var mStatic = new THREE.MeshLambertMaterial({ vertexColors: true });

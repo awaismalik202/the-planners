@@ -221,7 +221,7 @@ export function createInteract(ctx, P, sync, room, walk) {
     ctx.moveCamera(pos, tgt, instant);
     if (!instant) say(TEXT.camera(TEXT.cameraNames[cur]));
     host.querySelectorAll('[data-cam]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cam') === name)); });
-    host.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === (name === 'guest' ? 'guest' : 'orbit'))); });
+    host.querySelectorAll('[data-mode]:not([data-mode=walk])').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === (name === 'guest' ? 'guest' : 'orbit'))); });
   }
   host.querySelectorAll('[data-cam]').forEach(function (b) { on(b, 'click', function () { preset(b.getAttribute('data-cam')); }); });
   host.querySelectorAll('[data-mode]').forEach(function (b) {

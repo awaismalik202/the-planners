@@ -10,6 +10,7 @@ import { createWalk } from './v3d/walk.js';
 export function createView(P, host) {
   var canvas = host.querySelector('#scene-canvas'), ctx = createScene(host, canvas, P);
   var room = createRoom(ctx), stage = createStage(ctx), dance = createDance(ctx), sync = createSync(ctx, P, room, stage, dance), walk = createWalk(ctx, P);
+  ctx.room = room; // walk.js reads room.ceilingY
   var inter = createInteract(ctx, P, sync, room, walk), dirty = true, venueId = null;
   ctx.onFrame(function (dt) { var more = false; if (dirty) { dirty = false; more = sync.update(dt); } else if (ctx.animating) more = sync.update(dt); ctx.animating = more; inter.frame(dt); return more; });
   P.on(function (kind) { dirty = true; if (kind === 'venue') { venueId = null; } ctx.requestRender(); });
