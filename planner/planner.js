@@ -233,10 +233,11 @@
     if (s.kind === 'dance' || s.kind === 'stage') { /* stage moved by hand: dance floor stays where the client put it */ }
     refresh(true); if (live === false) refresh(false); return s;
   };
-  P.setRot = function (s, rot, live) {
+  /* opts.noSnap: fine rotation bypasses the 15-degree snap (snap toggle otherwise honoured, as before). */
+  P.setRot = function (s, rot, live, opts) {
     if (s.kind === 'tchair') s = P.detachChair(s);
     var o = ent(s); if (!o) return s;
-    if (snapOn) rot = Math.round(rot / (Math.PI / 12)) * (Math.PI / 12);
+    if (snapOn && !(opts && opts.noSnap)) rot = Math.round(rot / (Math.PI / 12)) * (Math.PI / 12);
     o.rot = normA(rot); var l = limits(s.kind, o); o.x = clamp(o.x, l.x0, l.x1); o.y = clamp(o.y, l.y0, l.y1);
     refresh(true); if (live === false) refresh(false); return s;
   };
@@ -280,6 +281,7 @@
     S.chairs.push(c); sel = { kind: 'chair', id: c.id }; refresh(false); emit('select'); announce('Chair added'); return sel;
   };
   P.state = function () { return S; };
+  P.announce = announce; // live-region announcement for interact.js (select, rotate-to-angle, camera presets)
   P.venue = venue; P.evt = evt; P.catalog = function () { return catalog; }; P.bySlug = bySlug; P.snap = function () { return snapOn; };
   P.guestBand = guestBand;
 

@@ -50,6 +50,9 @@ export function createScene(host, canvas, P) {
     else camAnim = { t: 0, dur: 0.65, p0: camera.position.clone(), p1: pos.clone(), t0: ctx.controls.target.clone(), t1: target.clone() };
     ctx.requestRender();
   };
+  /* Stop a camera glide where it is (camera and target stay at their current interpolated pose). */
+  ctx.cancelCameraTween = function () { if (camAnim) { camAnim = null; ctx.requestRender(); } };
+  ctx.isTweening = function () { return camAnim !== null; };
   ctx.resize = function () {
     var r = host.getBoundingClientRect(), w = Math.max(2, Math.round(r.width)), h = Math.max(2, Math.round(r.height));
     ctx.size.w = w; ctx.size.h = h; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); ctx.requestRender();
@@ -59,6 +62,12 @@ export function createScene(host, canvas, P) {
   canvas.addEventListener('webglcontextrestored', function () { ctx.lost = false; ctx.requestRender(); });
   ctx.setVisible = function (v) { ctx.visible = v; if (v) { ctx.resize(); ctx.requestRender(); } else if (raf) { cancelAnimationFrame(raf); raf = 0; } };
   ctx.renderNow = function () { renderer.render(scene, camera); };
-  ctx.dispose = function () { if (ro) ro.disconnect(); if (dbg) dbg.dispose(); renderer.dispose(); };
+  var disposed = false;
+  ctx.dispose = function () {
+    if (disposed) return; disposed = true; // safe to call twice (interact.js may also dispose the controls)
+    camAnim = null;
+    if (ctx.controls) { try { ctx.controls.dispose(); } catch (e) {} }
+    if (ro) ro.disconnect(); if (dbg) dbg.dispose(); renderer.dispose();
+  };
   return ctx;
 }
