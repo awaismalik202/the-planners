@@ -1,26 +1,36 @@
 /* Pure view of the shared state: S (via window.Planner) -> instance matrices. No state is owned here.
    Entities are addressed by ids ({kind, id}); displayed poses ease toward the logical state (frame-rate independent). */
 import * as THREE from 'three';
-import { chairGeometry, tableGeometry, cordGeometry, genGeometry, genSize, modelFor } from './props.js';
+import { chairGeometry, tableGeometry, cordGeometry, genGeometry, genSize, modelFor, tintDefaults } from './props.js';
 import { getBlobTex } from './room.js';
 
-function Pool(scene, geo, mat, withColor) {
-  this.scene = scene; this.geo = geo; this.mat = mat; this.withColor = withColor; this.cap = 0; this.n = 0; this.refs = []; this.mesh = null; this.alloc(64);
+function Pool(scene, geo, mat, withColor, withTint) {
+  this.scene = scene; this.geo = geo; this.mat = mat; this.withColor = withColor; this.withTint = withTint; this.cap = 0; this.n = 0; this.refs = []; this.mesh = null; this.alloc(64);
 }
 Pool.prototype.alloc = function (cap) {
   if (this.mesh) { this.scene.remove(this.mesh); this.mesh.dispose(); }
   this.cap = cap; var m = new THREE.InstancedMesh(this.geo, this.mat, cap); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   if (this.withColor) { m.setColorAt(0, new THREE.Color(1, 1, 1)); }
+  if (this.withTint) { this.tint = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3); this.tint.setUsage(THREE.DynamicDrawUsage); m.geometry = this.geo; m.geometry.setAttribute('instanceTint', this.tint); }
   this.scene.add(m); this.mesh = m;
 };
 Pool.prototype.begin = function (need) { if (need > this.cap) this.alloc(Math.max(need, this.cap * 2)); this.n = 0; this.refs.length = 0; };
-Pool.prototype.push = function (mx, ref, col) { var i = this.n++; this.mesh.setMatrixAt(i, mx); if (this.withColor) this.mesh.setColorAt(i, col || WHITE); this.refs[i] = ref; };
-Pool.prototype.end = function () { var m = this.mesh; m.count = this.n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.boundingSphere = null; m.boundingBox = null; };
+Pool.prototype.push = function (mx, ref, col, tint) { var i = this.n++; this.mesh.setMatrixAt(i, mx); if (this.withColor) this.mesh.setColorAt(i, col || WHITE); if (this.withTint) { var t = tint || WHITE; this.tint.setXYZ(i, t.r, t.g, t.b); } this.refs[i] = ref; };
+Pool.prototype.end = function () { var m = this.mesh; m.count = this.n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; if (this.withTint) this.tint.needsUpdate = true; m.boundingSphere = null; m.boundingBox = null; };
 var WHITE = new THREE.Color(1, 1, 1), RED = new THREE.Color(1, 0.45, 0.4);
 
 export function createSync(ctx, P, room, stage, dance) {
   var scene = ctx.scene, tier = ctx.tier, S, byId = {};
+  /* ONE shared material for every prop generator (and tables/chairs). Item tint, clash and selection tints arrive per instance (setColorAt);
+     the tintMask vertex attribute limits the item tint to the parts that used to be tinted in the geometry. */
   var matProp = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  matProp.onBeforeCompile = function (sh) {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float tintMask;')
+      .replace('#include <common>', '#include <common>\nattribute vec3 instanceTint;')
+      .replace('#ifdef USE_INSTANCING_COLOR\n\tvColor.xyz *= instanceColor.xyz;\n#endif', 'vColor.xyz *= mix( vec3( 1.0 ), instanceTint, tintMask );\n#ifdef USE_INSTANCING_COLOR\n\tvColor.xyz *= instanceColor.xyz;\n#endif');
+  };
+  matProp.customProgramCacheKey = function () { return 'tp-tintmask'; };
   var roundPool = new Pool(scene, tableGeometry('round', P.ROUND_R, P.LONG_W, P.LONG_D), matProp, true);
   var longPool = new Pool(scene, tableGeometry('long', P.ROUND_R, P.LONG_W, P.LONG_D), matProp, true);
   var chairPool = new Pool(scene, chairGeometry(tier.name === 'mobile'), matProp, false);
@@ -28,7 +38,50 @@ export function createSync(ctx, P, room, stage, dance) {
   var shGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   var shadowPool = new Pool(scene, shGeo, new THREE.MeshBasicMaterial({ map: getBlobTex(), transparent: true, depthWrite: false }), false);
   shadowPool.mesh.renderOrder = 1; var propPools = {};
-  var sprites = [], spriteMats = {}, loader = new THREE.TextureLoader();
+  /* Cut-out sprites: all of Rachel's cut-outs are packed into ONE atlas texture and drawn as ONE InstancedMesh of
+     camera-facing quads (billboards), instead of one Sprite (= one draw call) per item. */
+  var atlas = { tex: null, rect: {}, ready: false, started: false, W: 1, H: 1 };
+  function buildAtlas() {
+    if (atlas.started) return; atlas.started = true;
+    var urls = []; (P.catalog().items || []).forEach(function (it) { if (it.cutout && urls.indexOf(it.cutout) < 0) urls.push(it.cutout); });
+    var imgs = [], left = urls.length;
+    if (!left) return;
+    urls.forEach(function (u, i) { var im = new Image(); im.onload = im.onerror = function () { imgs[i] = im; if (--left === 0) pack(); }; im.src = u; });
+    function pack() {
+      var pad = 2, AW = 1024, x = pad, y = pad, rowH = 0, place = [];
+      urls.forEach(function (u, i) { var im = imgs[i], w = im.naturalWidth || 1, h = im.naturalHeight || 1; if (x + w + pad > AW) { x = pad; y += rowH + pad; rowH = 0; } place.push([x, y, w, h]); x += w + pad; rowH = Math.max(rowH, h); });
+      var AH = 1; while (AH < y + rowH + pad) AH *= 2;
+      var c = document.createElement('canvas'); c.width = AW; c.height = AH; var g = c.getContext('2d');
+      urls.forEach(function (u, i) { var p = place[i]; if (imgs[i].naturalWidth) g.drawImage(imgs[i], p[0], p[1]); atlas.rect[u] = [p[0] / AW, 1 - (p[1] + p[3]) / AH, p[2] / AW, p[3] / AH, p[2] / p[3]]; });
+      var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; atlas.tex = t; atlas.ready = true;
+      bbMat.map = t; bbMat.needsUpdate = true; ctx.requestRender();
+    }
+  }
+  var bbGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+  var bbRect = new THREE.InstancedBufferAttribute(new Float32Array(4 * 64), 4); bbRect.setUsage(THREE.DynamicDrawUsage); bbGeo.setAttribute('atlasRect', bbRect);
+  var bbMat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.04, depthWrite: true, side: THREE.DoubleSide });
+  bbMat.onBeforeCompile = function (sh) {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 atlasRect;').replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n\tvMapUv = atlasRect.xy + uv * atlasRect.zw;\n#endif');
+  };
+  var bbMesh = new THREE.InstancedMesh(bbGeo, bbMat, 64); bbMesh.frustumCulled = false; bbMesh.count = 0; bbMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(bbMesh);
+  var bbRefs = [], bbData = [], bbN = 0, bbKey = '';
+  function bbPush(x, y, z, w, h, rect, ref) {
+    if (bbN >= bbMesh.instanceMatrix.count) { // grow
+      var cap = bbMesh.instanceMatrix.count * 2, nm = new THREE.InstancedMesh(bbGeo, bbMat, cap); nm.frustumCulled = false; nm.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.remove(bbMesh); bbMesh.dispose(); scene.add(nm); bbMesh = nm;
+      var nr = new THREE.InstancedBufferAttribute(new Float32Array(4 * cap), 4); nr.setUsage(THREE.DynamicDrawUsage); nr.array.set(bbRect.array.subarray(0, bbN * 4)); bbRect = nr; bbGeo.setAttribute('atlasRect', bbRect);
+    }
+    bbData[bbN] = { x: x, y: y, z: z, w: w, h: h }; bbRefs[bbN] = ref;
+    var r = rect || [0, 0, 0, 0]; bbRect.setXYZW(bbN, r[0], r[1], r[2], r[3]); bbN++;
+  }
+  var bbQ = new THREE.Quaternion(), bbP = new THREE.Vector3(), bbS = new THREE.Vector3(), bbM = new THREE.Matrix4(), bbCamQ = new THREE.Quaternion();
+  function bbOrient(force) {
+    var cam = ctx.camera; cam.getWorldQuaternion(bbCamQ);
+    var key = bbCamQ.x.toFixed(4) + ',' + bbCamQ.y.toFixed(4) + ',' + bbCamQ.z.toFixed(4) + ',' + bbCamQ.w.toFixed(4) + ',' + bbN;
+    if (!force && key === bbKey) return; bbKey = key;
+    for (var i = 0; i < bbN; i++) { var d = bbData[i]; bbP.set(d.x, d.y, d.z); bbS.set(d.w, d.h, 1); bbM.compose(bbP, bbCamQ, bbS); bbMesh.setMatrixAt(i, bbM); }
+    bbMesh.count = bbN; bbMesh.instanceMatrix.needsUpdate = true; bbRect.needsUpdate = true;
+  }
+  bbMesh.onBeforeRender = function () { bbOrient(false); };
   var disp = {}, seen = {}, first = true, mx = new THREE.Matrix4(), q = new THREE.Quaternion(), pv = new THREE.Vector3(), sv = new THREE.Vector3(), ax = new THREE.Vector3(0, 1, 0);
   var ring = null, ringKey = '';
   function compose(x, y, z, rot, s, sy) { q.setFromAxisAngle(ax, -rot); pv.set(x, y, z); sv.set(s, sy == null ? s : sy, s); return mx.compose(pv, q, sv); }
@@ -43,13 +96,8 @@ export function createSync(ctx, P, room, stage, dance) {
     if (!moving) { d.x = x; d.y = y; d.rot = rot; d.s = 1; }
     d.moving = moving; return d;
   }
-  function spriteFor(it) {
-    var m = spriteMats[it.cutout];
-    if (!m) { m = spriteMats[it.cutout] = new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.04, depthWrite: true }); var t = loader.load(it.cutout, function (tex) { tex.colorSpace = THREE.SRGBColorSpace; m.map = tex; m.userData.aspect = tex.image.width / tex.image.height; m.needsUpdate = true; ctx.requestRender(); }); m.userData.aspect = 0.6; }
-    return m;
-  }
-  function getSprite(i) { if (!sprites[i]) { var s = new THREE.Sprite(); s.center.set(0.5, 0); scene.add(s); sprites[i] = s; } return sprites[i]; }
-  function propPool(key, m) { var p = propPools[key]; if (!p) { p = propPools[key] = new Pool(scene, genGeometry(m.gen, m.tint), matProp, false); } return p; }
+  function propPool(gen) { var p = propPools[gen]; if (!p) { p = propPools[gen] = new Pool(scene, genGeometry(gen), matProp, true, true); } return p; }
+  var tintCol = new THREE.Color(), WHITE_T = new THREE.Color(1, 1, 1);
 
   function update(dt) {
     S = P.state(); var v = P.venue(), anim = false; room.build(v); stage.update(S); dance.update(S);
@@ -68,7 +116,7 @@ export function createSync(ctx, P, room, stage, dance) {
       for (var i = 0, n = P.chairCount(t.type); i < n; i++) { if (t.gone.indexOf(i) >= 0) continue; var w = P.chairWorld(tmp, i); chairPool.push(compose(w.x, 0, w.y, w.rot, d.s), { kind: 'tchair', id: t.id + ':' + i }); }
     });
     S.chairs.forEach(function (c) { var d = pose('c:' + c.id, c.x, c.y, c.rot || 0, dt); anim = anim || d.moving; chairPool.push(compose(d.x, 0, d.y, d.rot, d.s), { kind: 'chair', id: c.id }); shadowPool.push(compose(d.x, 0.02, d.y, 0, 1).scale(sv.set(0.9, 1, 0.9)), null); });
-    var nSp = 0, byslug = P.bySlug, tabs = S.tables, minC = ((P.config() || {}).heights || {}).min_clearance || 2.4, TOP = 0.78;
+    var nSp = 0; bbN = 0; var byslug = P.bySlug, tabs = S.tables, minC = ((P.config() || {}).heights || {}).min_clearance || 2.4, TOP = 0.78;
     function onTable(x, y) {
       for (var i = 0; i < tabs.length; i++) {
         var t = tabs[i], dx = x - t.x, dy = y - t.y; if (dx > 3.4 || dx < -3.4 || dy > 3.4 || dy < -3.4) continue;
@@ -80,16 +128,17 @@ export function createSync(ctx, P, room, stage, dance) {
     S.props.forEach(function (p) {
       var it = byslug[p.slug]; if (!it) return; var m = it.__m || (it.__m = modelFor(it)), d = pose('p:' + p.id, p.x, p.y, p.rot || 0, dt); anim = anim || d.moving;
       /* size comes from the shared footprint table (P.footprint), the same one the 2D plan uses */
-      var fp = P.footprint(p.slug), sz = genSize(m.gen, m.tint), k = Math.max(0.25, Math.min(3.5, fp.h / sz.h)), hang = m.mount === 'hanging', ref = { kind: 'prop', id: p.id };
+      var fp = P.footprint(p.slug), sz = genSize(m.gen), k = Math.max(0.25, Math.min(3.5, fp.h / sz.h)), hang = m.mount === 'hanging', ref = { kind: 'prop', id: p.id };
       var truss = room.ceilingY(d.x, d.y), top = 0, base = 0;
       if (hang) { top = Math.min(truss - 0.15, minC + fp.h); cordPool.push(compose(d.x, truss, d.y, 0, 1, Math.max(0.05, truss - top)), null); }
       else if (fp.mount === 'table-top' && onTable(d.x, d.y)) base = TOP;
       if (it.cutout && nSp < tier.maxSprites) {
-        var sp = getSprite(nSp++), mat = spriteFor(it); sp.material = mat; var h = Math.max(0.2, fp.h) * d.s, a = mat.userData.aspect || 0.6; sp.scale.set(h * a, h, 1); sp.position.set(d.x, hang ? top - h : base + 0.02, d.y); sp.visible = true; sp.userData.ref = ref;
-      } else propPool(m.key, m).push(compose(d.x, hang ? top - sz.maxY * k * d.s : base, d.y, d.rot, d.s * k), ref);
+        nSp++; buildAtlas(); var rc = atlas.rect[it.cutout], h = Math.max(0.2, fp.h) * d.s, asp = rc ? rc[4] : 0.6;
+        bbPush(d.x, hang ? top - h : base + 0.02, d.y, h * asp, h, rc, ref);
+      } else tintCol.set(m.tint || tintDefaults[m.gen] || '#ffffff'); propPool(m.gen).push(compose(d.x, hang ? top - sz.maxY * k * d.s : base, d.y, d.rot, d.s * k), ref, WHITE, tintCol);
       if (!hang && base === 0) shadowPool.push(compose(d.x, 0.02, d.y, d.rot, 1).scale(sv.set(Math.max(0.5, fp.w * 1.3 + 0.2), 1, Math.max(0.5, fp.d * 1.3 + 0.2))), null);
     });
-    for (var i = nSp; i < sprites.length; i++) sprites[i].visible = false;
+    bbOrient(true);
     roundPool.end(); longPool.end(); chairPool.end(); cordPool.end(); shadowPool.end(); for (var k2 in propPools) propPools[k2].end();
     for (var kk in disp) if (!seen[kk]) delete disp[kk];
     first = false; updateRing(); return anim;
@@ -117,15 +166,15 @@ export function createSync(ctx, P, room, stage, dance) {
 
   function pickables() {
     var l = [roundPool.mesh, longPool.mesh, chairPool.mesh, stage.group, dance.mesh]; for (var k in propPools) l.push(propPools[k].mesh);
-    sprites.forEach(function (s) { if (s.visible) l.push(s); }); return l;
+    if (bbN) l.push(bbMesh); return l;
   }
   function pools() { var m = { 'table': null }; return { round: roundPool, long: longPool, chair: chairPool }; }
   function resolve(hit) {
     var o = hit.object;
-    if (o.isInstancedMesh) { var all = [roundPool, longPool, chairPool]; for (var k in propPools) all.push(propPools[k]); for (var i = 0; i < all.length; i++) if (all[i].mesh === o) return all[i].refs[hit.instanceId] || null; return null; }
+    if (o.isInstancedMesh) { var all = [roundPool, longPool, chairPool]; for (var k in propPools) all.push(propPools[k]); for (var i = 0; i < all.length; i++) if (all[i].mesh === o) return all[i].refs[hit.instanceId] || null; if (o === bbMesh) return bbRefs[hit.instanceId] || null; return null; }
     while (o && !o.userData.ref) o = o.parent; return o ? o.userData.ref : null;
   }
   function setRingVisible(v) { if (ring) ring.visible = v && !!P.getSel(); }
   function dispose() { }
-  return { update: update, pickables: pickables, resolve: resolve, setRingVisible: setRingVisible, disp: function () { return disp; }, dispose: dispose, stats: function () { return { sprites: sprites.filter(function (s) { return s.visible; }).length }; } };
+  return { update: update, pickables: pickables, resolve: resolve, setRingVisible: setRingVisible, disp: function () { return disp; }, dispose: dispose, stats: function () { return { sprites: bbN }; } };
 }
