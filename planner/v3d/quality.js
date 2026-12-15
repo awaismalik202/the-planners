@@ -1,6 +1,6 @@
 /* Quality tiers, adaptive DPR and the ?debug=1 overlay (owner: Sam). DOM only: adds 0 draw calls.
    - getTier(): unchanged selection. (pointer: coarse) -> 'mobile' (2-box chairs, no MSAA, 12 sprites), else 'desktop'.
-     dprCap is the ceiling (mobile 1.5, desktop 2); dprStart is where a session begins (mobile 1.25, desktop = cap).
+     dprCap is the ceiling (mobile 1.25, desktop 2); dprStart is where a session begins (mobile 1.25, desktop = cap).
    - createQuality(ctx, P): wraps renderer.render to time frames. Adaptive rule (notes 4): average frame interval over
      30 frames, counted only while the view is animating (gap between renders < 250 ms; idle gaps, hidden tabs and the
      frames right after a DPR change are discarded). Above 24 ms -> next DPR down the ladder 1.5, 1.25, 1.0, 0.85,
@@ -19,7 +19,7 @@ var LADDER = [2, 1.5, 1.25, 1, 0.85], SLOW_MS = 24, WINDOW = 30, STEP_GAP = 2000
 export function getTier() {
   var coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   return coarse
-    ? { name: 'mobile', dprCap: 1.5, dprStart: 1.25, antialias: false, maxSprites: 12 }
+    ? { name: 'mobile', dprCap: 1.25, dprStart: 1.25, antialias: false, maxSprites: 12 }
     : { name: 'desktop', dprCap: 2, dprStart: 2, antialias: true, maxSprites: 30 };
 }
 
@@ -66,8 +66,8 @@ export function createQuality(ctx, P) {
     box.style.cssText = 'position:absolute;left:6px;top:46px;z-index:9;font:11px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.65);color:#9fe5a0;padding:4px 7px;border-radius:4px;pointer-events:none;white-space:pre';
     host.appendChild(box);
     var paint = function () {
-      if (!ctx.visible || hidden) return; var now = performance.now(), fps = Math.round((renders - shown.n) * 1000 / (now - shown.t)); shown.n = renders; shown.t = now; var i = renderer.info;
-      box.textContent = 'FPS ' + fps + '  frame ' + ema.toFixed(1) + ' ms\ncalls ' + i.render.calls + '  tris ' + i.render.triangles + '\nDPR ' + renderer.getPixelRatio().toFixed(2) + '  geo ' + i.memory.geometries + ' tex ' + i.memory.textures + '\ntier ' + tier.name + '  cap ' + cap;
+      if (!ctx.visible || hidden) return; var now = performance.now(), d = renders - shown.n, fps = Math.round(d * 1000 / (now - shown.t)); shown.n = renders; shown.t = now; if (d > 0) shown.last = fps; var i = renderer.info;
+      box.textContent = (d > 0 ? 'FPS ' + fps : 'FPS idle' + (shown.last ? ' (last ' + shown.last + ')' : '')) + '  frame ' + ema.toFixed(1) + ' ms\ncalls ' + i.render.calls + '  tris ' + i.render.triangles + '\nDPR ' + renderer.getPixelRatio().toFixed(2) + '  geo ' + i.memory.geometries + ' tex ' + i.memory.textures + '\ntier ' + tier.name + '  cap ' + cap;
     };
     ivl = setInterval(paint, 500); paint();
     window.__tpq = state; // debug-only handle for tests
