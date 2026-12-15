@@ -59,7 +59,7 @@ export function createSync(ctx, P, room, stage, dance) {
   }
   var bbGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   var bbRect = new THREE.InstancedBufferAttribute(new Float32Array(4 * 64), 4); bbRect.setUsage(THREE.DynamicDrawUsage); bbGeo.setAttribute('atlasRect', bbRect);
-  var bbMat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.04, depthWrite: true, side: THREE.DoubleSide });
+  var bbMat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.04, depthWrite: true, side: THREE.DoubleSide, forceSinglePass: true }); // transparent + DoubleSide drew in 2 passes; quads face the camera, so one pass is enough
   bbMat.onBeforeCompile = function (sh) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 atlasRect;').replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n\tvMapUv = atlasRect.xy + uv * atlasRect.zw;\n#endif');
   };
@@ -145,7 +145,7 @@ export function createSync(ctx, P, room, stage, dance) {
   }
 
   // ---- selection ring ----
-  function ringMat() { return new THREE.MeshBasicMaterial({ color: 0x3d4a3a, transparent: true, opacity: 0.95, depthTest: false, side: THREE.DoubleSide }); }
+  function ringMat() { return new THREE.MeshBasicMaterial({ color: 0x3d4a3a, transparent: true, opacity: 0.95, depthTest: false, side: THREE.DoubleSide, forceSinglePass: true }); } // 1 draw call instead of 2
   function updateRing() {
     var sel = P.getSel(), info = sel && P.info(sel);
     if (!info) { if (ring) ring.visible = false; return; }

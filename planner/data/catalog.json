@@ -160,7 +160,8 @@
    "slug": "chandelier-style-6",
    "name": "Chandelier · Style 6",
    "category": "chandeliers",
-   "image": "img/chandelier-style-6.jpg"
+   "image": "img/chandelier-style-6.jpg",
+   "cutout": "img/decor/chandelier-6.png"
   },
   {
    "slug": "shamadan-style-1",
@@ -320,8 +321,9 @@
    "slug": "wooden-tables",
    "name": "Wooden Tables",
    "category": "tables",
-   "image": null,
-   "photo_pending": true
+   "image": "img/wooden-tables.jpg",
+   "cutout": "img/decor/wooden-tables.png",
+   "concept": true
   },
   {
    "slug": "crystal-tables",
@@ -388,7 +390,8 @@
    "slug": "vase-pot-style-1",
    "name": "Vase Pot · Style 1",
    "category": "vases-pots",
-   "image": "img/vase-pot-style-1.jpg"
+   "image": "img/vase-pot-style-1.jpg",
+   "cutout": "img/decor/vase-pot-1.png"
   },
   {
    "slug": "vase-pot-style-2",
@@ -518,13 +521,15 @@
    "slug": "lilac-flower-style-1",
    "name": "Lilac Flower · Style 1",
    "category": "florals-foliage",
-   "image": "img/lilac-flower-style-1.jpg"
+   "image": "img/lilac-flower-style-1.jpg",
+   "cutout": "img/decor/floral-hydrangea-lilac.png"
   },
   {
    "slug": "blue-flower-style-1",
    "name": "Blue Flower · Style 1",
    "category": "florals-foliage",
-   "image": "img/blue-flower-style-1.jpg"
+   "image": "img/blue-flower-style-1.jpg",
+   "cutout": "img/decor/floral-hydrangea-blue.png"
   },
   {
    "slug": "yellow-flower",
@@ -569,37 +574,43 @@
    "slug": "white-pink-flower",
    "name": "White Pink Flower",
    "category": "florals-foliage",
-   "image": "img/white-pink-flower.jpg"
+   "image": "img/white-pink-flower.jpg",
+   "cutout": "img/decor/floral-blossom-white.png"
   },
   {
    "slug": "blue-flower-style-2",
    "name": "Blue Flower · Style 2",
    "category": "florals-foliage",
-   "image": "img/blue-flower-style-2.jpg"
+   "image": "img/blue-flower-style-2.jpg",
+   "cutout": "img/decor/floral-blossom-blue.png"
   },
   {
    "slug": "pink-flower",
    "name": "Pink Flower",
    "category": "florals-foliage",
-   "image": "img/pink-flower.jpg"
+   "image": "img/pink-flower.jpg",
+   "cutout": "img/decor/floral-blossom-pink.png"
   },
   {
    "slug": "lilac-flower-style-2",
    "name": "Lilac Flower · Style 2",
    "category": "florals-foliage",
-   "image": "img/lilac-flower-style-2.jpg"
+   "image": "img/lilac-flower-style-2.jpg",
+   "cutout": "img/decor/floral-blossom-lilac.png"
   },
   {
    "slug": "white-flower",
    "name": "White Flower",
    "category": "florals-foliage",
-   "image": "img/white-flower.jpg"
+   "image": "img/white-flower.jpg",
+   "cutout": "img/decor/floral-blossom-ivory.png"
   },
   {
    "slug": "peach-flower",
    "name": "Peach Flower",
    "category": "florals-foliage",
-   "image": "img/peach-flower.jpg"
+   "image": "img/peach-flower.jpg",
+   "cutout": "img/decor/floral-blossom-peach.png"
   },
   {
    "slug": "flower-bunch-style-5",
